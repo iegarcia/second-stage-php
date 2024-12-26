@@ -1,0 +1,80 @@
+<?php
+require_once "./controllers/HomeController.php";
+// include_once "../components/ExportButton.php";
+// include_once "../services/db.php";
+// include_once "../services/api.php";
+// include_once "../assets/js/functions.php";
+$attendees = $_SESSION["inscriptions"];
+// var_dump($_SERVER);
+?>
+
+<div class="container">
+    <div class="mt-5" style="background-color: white;">
+        <img src="<?php echo './assets/img/logo_blanco.png'; ?>" alt="logo" width="100%" />
+        <hr />
+        <h2 class="text-center text-decoration-underline mt-3">Empresas inscriptas</h2>
+        <hr />
+        <br />
+    </div>
+
+    <!-- Condicional para verificar si inscriptions está vacío -->
+    <!-- <div class="d-flex text-light spinner-container mt-4">
+        <div class="spinner-border mt-4 spinner-size" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+
+        <h4 class="text-dark mt-3 mb-3">
+            Obteniendo datos. Por favor espere...
+        </h4>
+    </div> -->
+
+    <!-- Condicional para mostrar datos de inscriptions -->
+    <div class="table-responsive">
+        <!-- Botón Export si se habilita -->
+        <!-- Aquí iría el código de exportar si 'enable' está activado -->
+        <table class="table table-striped table-bordered table-hover">
+            <thead>
+                <tr class="text-center">
+                    <th>Nombre</th>
+                    <th>Iniciativa</th>
+                    <th>Empresa</th>
+                    <th>Categoría</th>
+                    <!-- <th>¿Se puede evaluar?</th>
+                    <th>Estado</th> -->
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($attendees as $value): ?>
+                    <tr>
+
+                        <td><a href="?page=detalle/<?=$value["id"];?>">
+                            <?=$value['name'];?></a></td>
+
+                        <td><?=$value['initiative'];?></td>
+                        <td><?=$value['company'];?></td>
+                        <td><?=$value['category'];?></td>
+                    </tr>
+                    <?php endforeach;?>
+                    <!-- <td>
+                        <a class="text-danger" href="/item/entry_id">
+                            nombre
+                        </a>
+                    </td> -->
+                    <!-- <td>shortText(d.initiative)</td>
+                    <td>shortText(d.business)</td>
+                    <td>shortText(d.category)</td>
+                    <td class="text-center">isAvailable(d.email + d.category)</td> -->
+                    <!-- <td class="text-center bg-info text-light">
+                        <strong>En proceso</strong>
+                    </td> -->
+                </tr>
+                <!-- Repetir el bloque <tr> por cada inscripción -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Condicional para mostrar alerta de error -->
+    <!-- <div class="alert alert-danger" role="alert">
+        Ocurrió un error al obtener los registros, refresque la pagina e intente nuevamente.
+    </div> -->
+</div>
