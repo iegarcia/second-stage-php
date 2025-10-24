@@ -1,6 +1,7 @@
 <?php
+// partials/pageStart.php
+// Partial: cabecera común (head + navbar)
 ?>
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -14,6 +15,6 @@
 <body style="background-color: #a6a1a121; min-height: 100vh;">
 
     <?php
-    // Mostrar la barra de navegación
-    include_once("./components/AppNavbar.php");
+    // Incluir navbar de forma robusta (desde partials hacia components)
+    include_once __DIR__ . '/../components/AppNavbar.php';
     ?>

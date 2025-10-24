@@ -1,9 +1,9 @@
 <?php
 require_once "./controllers/HomeController.php";
-// include_once "../components/ExportButton.php";
-// include_once "../services/db.php";
-// include_once "../services/api.php";
-// include_once "../assets/js/functions.php";
+// include_once __DIR__ . '/../components/ExportButton.php';
+include_once __DIR__ . '/../services/db.php';
+// include_once __DIR__ . '/../services/api.php';
+// include_once __DIR__ . '/../assets/js/functions.php';
 $attendees = $_SESSION["inscriptions"];
 // var_dump($_SERVER);
 ?>
@@ -47,24 +47,23 @@ $attendees = $_SESSION["inscriptions"];
                 <?php foreach ($attendees as $value): ?>
                     <tr>
 
-                        <td><a href="?page=detalle/<?=$value["id"];?>">
-                            <?=$value['name'];?></a></td>
-
-                        <td><?=$value['initiative'];?></td>
-                        <td><?=$value['company'];?></td>
-                        <td><?=$value['category'];?></td>
+                        <td><a href="<?= BASE_URL ?>detalle/<?= $value["id"]; ?>">
+                                <?= $value['name']; ?></a></td>
+                        <td><?= $value['initiative']; ?></td>
+                        <td><?= $value['company']; ?></td>
+                        <td><?= $value['category']; ?></td>
                     </tr>
-                    <?php endforeach;?>
-                    <!-- <td>
+                <?php endforeach; ?>
+                <!-- <td>
                         <a class="text-danger" href="/item/entry_id">
                             nombre
                         </a>
                     </td> -->
-                    <!-- <td>shortText(d.initiative)</td>
+                <!-- <td>shortText(d.initiative)</td>
                     <td>shortText(d.business)</td>
                     <td>shortText(d.category)</td>
                     <td class="text-center">isAvailable(d.email + d.category)</td> -->
-                    <!-- <td class="text-center bg-info text-light">
+                <!-- <td class="text-center bg-info text-light">
                         <strong>En proceso</strong>
                     </td> -->
                 </tr>

@@ -1,29 +1,33 @@
 <?php
 session_start();
-// Incluir archivos de componentes básicos
-include_once "pageStart.php";
+// Incluir archivos de componentes básicos (partials)
+include_once __DIR__ . "/partials/pageStart.php";
+
+define('BASE_URL', '/second-stage-php/');
+define('BASE_PATH', __DIR__ . '/');
 
 $page = $_GET['page'] ?? 'home'; // Por defecto, carga 'home'
 
+$page = rtrim($page, '/');
 $page = preg_replace('/[^a-zA-Z0-9\/_-]/', '', $page);
 
 $id = null;
-if (preg_match('/^detalle\/(\d+)$/', $page, $matches)) {
- // Si la URL tiene el formato detalle/ID
- $page = 'detalle'; // El archivo que vas a incluir
- $id   = $matches[1]; // El ID extraído de la URL
+// Soportar rutas del tipo 'page/ID' (ej: detalle/809, formulario/809)
+if (preg_match('/^([a-zA-Z0-9_-]+)\/(\d+)$/', $page, $matches)) {
+    // extrae el nombre de la página y el id
+    $page = $matches[1];
+    $id   = (int)$matches[2];
 }
 
-// Ruta al archivo correspondiente
-$pageFile = "pages/$page.php";
+// Ruta al archivo correspondiente (resuelta con realpath para evitar LFI)
+$pagesDir = realpath(__DIR__ . '/pages');
+$pageFile = __DIR__ . "/pages/$page.php";
+$real = realpath($pageFile);
 
-// Comprobar si el archivo existe
-if (file_exists($pageFile)) {
- include $pageFile;
+if ($real && $pagesDir && strpos($real, $pagesDir) === 0 && is_file($real)) {
+    include $real;
 } else {
- include 'pages/errors/404.php'; // Página de error si no existe
+    include __DIR__ . '/Page404.php'; // Página de error si no existe
 }
 
-// include_once "./pages/Home.php";
-
-include_once "pageEnd.php";
+include_once __DIR__ . "/partials/pageEnd.php";
