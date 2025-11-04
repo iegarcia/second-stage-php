@@ -1,0 +1,87 @@
+.form-header {
+  background-color: #008080ff;
+  color: white;
+  padding: 0.5em;
+}
+
+.form-title {
+  font-size: 0.9em;
+  font-weight: 700;
+}
+
+.score-description {
+  font-size: 0.95em;
+}
+
+.reference-text {
+  font-size: 0.9em;
+  color: rgb(95, 95, 95);
+}
+
+.text-cian {
+  color: #009999ff;
+}
+
+.text-yellow {
+  color: yellow;
+}
+
+.text-semibold {
+  font-weight: 600;
+}
+
+.prize-initiative {
+  font-size: large;
+  font-weight: 600;
+  color: #4472ffff;
+}
+
+.bg-cian {
+  background-color: #009999ff !important;
+  font-weight: bold;
+}
+
+.bg-darkGreen {
+  background-color: #008080ff !important;
+}
+
+.emphasis {
+  border: solid 2px black;
+}
+
+.light-emphasis {
+  border: solid 1px black;
+}
+
+.exception-comments {
+  font-size: 1em;
+  color: #009999ff;
+  font-weight: 600;
+}
+
+.auth-form {
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner-container {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner-size {
+  width: 200px;
+  height: 200px;
+}
+
+.sticky-buttons-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
