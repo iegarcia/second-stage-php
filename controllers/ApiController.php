@@ -9,8 +9,22 @@ function getData()
 
  $_SESSION["attendees"]              = $data;
  $_SESSION["inscriptions"]           = getInscriptions();
+ $_SESSION["second_forms"]           = getSecondForms();
  $_SESSION["integrated_reports"]     = getReportsData("3491");
  $_SESSION["sustainability_reports"] = getReportsData("3458");
+//  $_SESSION["innovation_reports"]  = getReportsData("2764"); // Revisar si la funcion aplica para este formulario
+}
+
+function getSecondForms()
+{
+ $excludedForms = ["2768", "3491", "3458", "2764"];
+ $data          = $_SESSION["attendees"];
+
+ $filtered = array_filter($data, function ($item) use ($excludedForms) {
+  return ! in_array($item->form_id, $excludedForms);
+ });
+
+ return $filtered;
 }
 
 function filterByForm($id)
