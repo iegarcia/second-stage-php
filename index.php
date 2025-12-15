@@ -27,7 +27,7 @@ $real = realpath($pageFile);
 if ($real && $pagesDir && strpos($real, $pagesDir) === 0 && is_file($real)) {
     include $real;
 } else {
-    include __DIR__ . '/Page404.php'; // Página de error si no existe
+    // include __DIR__ . '/Page404.php'; // Página de error si no existe
 }
 
 include_once __DIR__ . "/partials/pageEnd.php";

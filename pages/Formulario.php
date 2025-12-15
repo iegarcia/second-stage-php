@@ -1,101 +1,34 @@
 <?php
+require_once "controllers/FormularioController.php";
 
-// Simulación del usuario logueado
-// $user = json_decode($_SESSION['userData'] ?? '{"name":"Juez Demo","role":"jurado"}', true);
+$proposals = $_SESSION["second_forms"];
 
-// // Funciones auxiliares (equivalentes a las de JS)
-// function showMessage($msg, $type = "info")
-// {
-//     echo "<div class='alert alert-$type'>$msg</div>";
-// }
+$proposalDetails = array_filter($proposals, function ($a) use ($id) {
+    return ($a->entry_id) == $id;
+});
 
-// function validateScore($score)
-// {
-//     return $score >= 0 && $score <= 25;
-// }
+$attendeeData = getDetails(reset($proposalDetails)->fields);
 
-// function validateMentionScore($score)
-// {
-//     return $score >= 1 && $score <= 10;
-// }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-// function isClosed($role, $parcial)
-// {
-//     return ($role !== "admin" && !$parcial);
-// }
+    if (isset($_POST["parcial"])) {
+        $_POST["cerrado"] = 0;
+    } else {
+        $_POST["cerrado"] = 1;
+    }
+    $_POST["juez"] = $_SESSION["user"]["name"];
+    $_POST["persona_empresa_organizacion"] = $attendeeData["people"];
+    $_POST["iniciativa"] = $attendeeData["initiative"];
+    $_POST["categoria"] = $attendeeData["category"];
+    procesarFormulario($_POST);
+}
 
-// Si viene un POST del formulario
-// if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-//     $datos = $_POST;
-//     $parcial = isset($_POST['guardar_parcial']) ? true : false;
-
-//     // Validaciones básicas
-//     $total = intval($_POST['iniciativaGeneral']) + intval($_POST['gestionAmbiental']) +
-//         intval($_POST['gestionSocial']) + intval($_POST['gestionEconomica']);
-
-//     if (!$parcial && empty($_POST['aceptacionReglamento'])) {
-//         showMessage("Debe aceptar el reglamento antes de enviar.", "danger");
-//     } else {
-//         // Guardar en base de datos
-//         $filename = "evaluaciones/" . str_replace(" ", "_", $_POST['iniciativa']) . "-" . $user['name'] . ".json";
-//         $datos['puntajeTotal'] = $total;
-//         $datos['parcial'] = $parcial;
-
-//         file_put_contents($filename, json_encode($datos, JSON_PRETTY_PRINT));
-//         showMessage("Datos guardados correctamente.", "success");
-//     }
-// }
 ?>
-<style>
-    .form-header-title {
-        font-weight: bold;
-        text-transform: uppercase;
-        text-align: center;
-    }
-
-    .bg-darkGreen {
-        background-color: #004d40 !important;
-    }
-
-    .text-light {
-        color: #fff !important;
-    }
-
-    .text-yellow {
-        color: #ffc107 !important;
-    }
-
-    .light-emphasis {
-        background-color: #f8f9fa;
-    }
-
-    .emphasis {
-        background-color: #e3d7f3;
-        font-weight: bold;
-    }
-
-    .text-dark {
-        color: #212529 !important;
-    }
-
-    .table td {
-        vertical-align: top;
-    }
-
-    .score-description {
-        font-size: 0.85em;
-        color: #555;
-    }
-
-    textarea {
-        resize: vertical;
-    }
-</style>
 
 <div class="form-container">
 
     <div class="logo-container">
-        <img src="https://premiosostenibilidad.com.ar/wp-content/uploads/2025/05/INSCRIPCIONES-1536x384.webp" alt="Logo">
+        <img src="https://premiosostenibilidad.com.ar/wp-content/uploads/2025/05/INSCRIPCIONES-1536x384.webp" alt="Logo" width="100%">
     </div>
 
     <div class="form-header">
@@ -106,25 +39,27 @@
             PLANILLA DE EVALUACIÓN - PRIMERA INSTANCIA
         </h6>
         <p>
-            Categoría participación: <span class="text-yellow text-uppercase"><strong>Cargando...</strong></span>
+            Categoría participación: <span class="text-yellow text-uppercase"><strong><?= $attendeeData["category"] ?></strong></span>
         </p>
     </div>
-
-    <form>
+    <br>
+    <form action="" method="post">
         <h6><strong>DATOS PARTICIPANTE</strong></h6>
-
+        <br>
         <table class="table table-bordered">
             <tbody>
                 <tr>
                     <td><label>Persona / Empresa / Organización:</label></td>
-                    <td>Cargando...</td>
+                    <td><?= $attendeeData["people"] ?></td>
                 </tr>
                 <tr>
                     <td><label>Nombre Iniciativa:</label></td>
-                    <td>Cargando...</td>
+                    <td><?= $attendeeData["initiative"] ?></td>
                 </tr>
             </tbody>
         </table>
+
+        <br>
 
         <table class="table table-bordered align-middle">
             <thead>
@@ -136,41 +71,41 @@
             <tbody>
                 <tr>
                     <td>
-                        <strong>1. Iniciativa General</strong> (máx. 25 puntos)
+                        <strong>Iniciativa General</strong> (máx. 25 puntos)
                         <p class="score-description">
                             Cruza horizontalmente las 3 dimensiones: ambiental, social y económica.<br><br>
                             Innovación | Escalabilidad | Replicabilidad | Contribución a los ODS y sus metas |
                             Herramientas de medición de impacto | Enfoque de largo plazo | Resultados 2021 a la fecha
                         </p>
                     </td>
-                    <td><input type="number" class="form-control light-emphasis" min="0" max="25"></td>
+                    <td><input type="number" name="puntaje_iniciativa_general" class="form-control light-emphasis" min="0" max="25"></td>
                 </tr>
 
                 <tr>
                     <td><strong>Dimensión Gestión Ambiental</strong> (máx. 25 puntos)</td>
-                    <td><input type="number" class="form-control light-emphasis" min="0" max="25"></td>
+                    <td><input type="number" name="puntaje_gestion_ambiental" class="form-control light-emphasis" min="0" max="25"></td>
                 </tr>
 
                 <tr>
                     <td><strong>Dimensión Gestión Social</strong> (máx. 25 puntos)</td>
-                    <td><input type="number" class="form-control light-emphasis" min="0" max="25"></td>
+                    <td><input type="number" name="puntaje_gestion_social" class="form-control light-emphasis" min="0" max="25"></td>
                 </tr>
 
                 <tr>
                     <td><strong>Dimensión Gestión Económica</strong> (máx. 25 puntos)</td>
-                    <td><input type="number" class="form-control light-emphasis" min="0" max="25"></td>
+                    <td><input type="number" name="puntaje_gestion_economica" class="form-control light-emphasis" min="0" max="25"></td>
                 </tr>
 
                 <tr>
                     <td><strong>PUNTAJE TOTAL:</strong></td>
-                    <td><input type="text" class="form-control emphasis" readonly></td>
+                    <td><input type="text" name="puntaje_total" id="puntaje_total" class="form-control emphasis" readonly></td>
                 </tr>
             </tbody>
         </table>
 
         <div class="mb-3">
             <label><strong>¿Considera que la Iniciativa merece ser premiada?</strong></label>
-            <textarea class="form-control light-emphasis" rows="3" placeholder="Responder SI o NO y justificar brevemente"></textarea>
+            <textarea name="merece_premio" class="form-control light-emphasis" rows="3" placeholder="Responder SI o NO y justificar brevemente"></textarea>
         </div>
 
         <div class="form-header my-4">
@@ -187,8 +122,8 @@
                 </tr>
                 <tr>
                     <td>
-                        <textarea class="form-control emphasis mb-2" rows="3" placeholder="Breve justificación"></textarea>
-                        <input type="number" class="form-control emphasis" min="1" max="10" placeholder="Puntaje otorgado">
+                        <textarea name="mencion_diversidad_justificacion" class="form-control emphasis mb-2" rows="3" placeholder="Breve justificación"></textarea>
+                        <input type="number" name="mencion_diversidad_puntaje" class="form-control emphasis" min="1" max="10" placeholder="Puntaje otorgado">
                     </td>
                 </tr>
             </tbody>
@@ -204,8 +139,8 @@
                 </tr>
                 <tr>
                     <td>
-                        <textarea class="form-control emphasis mb-2" rows="3" placeholder="Breve justificación"></textarea>
-                        <input type="number" class="form-control emphasis" min="1" max="10" placeholder="Puntaje otorgado">
+                        <textarea name="mencion_clima_justificacion" class="form-control emphasis mb-2" rows="3" placeholder="Breve justificación"></textarea>
+                        <input type="number" name="mencion_clima_puntaje" class="form-control emphasis" min="1" max="10" placeholder="Puntaje otorgado">
                     </td>
                 </tr>
             </tbody>
@@ -213,23 +148,56 @@
 
         <div class="mb-3">
             <label><strong>COMENTARIOS</strong> (opcional)</label>
-            <textarea class="form-control text-dark" style="background-color:#b18fcc;" rows="3"></textarea>
+            <textarea name="comentarios" class="form-control text-dark" style="background-color:#b18fcc;" rows="3"></textarea>
         </div>
 
-        <div class="form-check mb-4">
-            <input type="checkbox" class="form-check-input" id="aceptacionReglamento">
+        <div class="form-check mb-4 emphasis">
+            <input type="checkbox" name="aceptacion_reglamento" class="form-check-input emphasis" id="aceptacionReglamento" required>
             <label for="aceptacionReglamento" class="form-check-label text-semibold">
                 Manifiesto estar conforme con el Reglamento de Jurado y no poseer vínculos directos con la organización o personas concursantes, o competidores, que me impidan ser objetivo en la emisión de mi voto.
             </label>
         </div>
+        <input type="checkbox" name="parcial" class="form-check-input" hidden id="guardaParcial">
 
-        <div class="btn-group">
-            <a href="#" class="btn btn-info">Atrás</a>
-            <div>
-                <button type="submit" class="btn btn-primary">Enviar</button>
-                <button type="button" class="btn btn-secondary">Guardar y continuar más tarde</button>
-            </div>
+        <div class="mb-3">
+            <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
+            <button type="submit" class="btn btn-success">Enviar</button>
+            <button type="button" class="btn btn-secondary" onclick="habilitarBorrador(event)">Guardar y continuar más tarde</button>
         </div>
+
+        <script>
+            // Suma automática de puntajes
+            const puntajeInputs = [
+                'puntaje_iniciativa_general',
+                'puntaje_gestion_ambiental',
+                'puntaje_gestion_social',
+                'puntaje_gestion_economica'
+            ];
+            puntajeInputs.forEach(id => {
+                const input = document.getElementsByName(id)[0];
+                if (input) {
+                    input.addEventListener('input', calcularTotal);
+                }
+            });
+
+            function calcularTotal() {
+                let total = 0;
+                puntajeInputs.forEach(id => {
+                    const val = parseInt(document.getElementsByName(id)[0].value) || 0;
+                    total += val;
+                });
+                document.getElementById('puntaje_total').value = total;
+            }
+
+            const habilitarBorrador = (e) => {
+                let partial = document.getElementById("guardaParcial");
+                if (partial) {
+                    partial.checked = true;
+                }
+                e.target.form.submit();
+            }
+        </script>
+
     </form>
 
 </div>

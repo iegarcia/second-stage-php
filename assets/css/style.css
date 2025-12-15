@@ -10,7 +10,8 @@
 }
 
 .score-description {
-  font-size: 0.95em;
+  font-size: 0.85em;
+  color: #555;
 }
 
 .reference-text {
@@ -84,4 +85,26 @@
   display: flex;
   flex-direction: column;
   z-index: 10;
+}
+
+.form-header-title {
+  font-weight: bold;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.text-light {
+  color: #fff !important;
+}
+
+.text-dark {
+  color: #212529 !important;
+}
+
+.table td {
+  vertical-align: top;
+}
+
+textarea {
+  resize: vertical;
 }

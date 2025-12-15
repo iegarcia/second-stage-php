@@ -1,18 +1,18 @@
 <?php
- require_once "controllers/DetalleController.php";
+require_once "controllers/DetalleController.php";
 
- $inscriptions = $_SESSION["inscriptions"];
+$inscriptions = $_SESSION["inscriptions"];
 
- $attendeeDetails = array_filter($inscriptions, function ($a) use ($id) {
-  return ($a["id"]) == $id;
- });
+$attendeeDetails = array_filter($inscriptions, function ($a) use ($id) {
+    return ($a["id"]) == $id;
+});
 
- $secondForm   = searchSecondForm(reset($attendeeDetails));
- $secondFormId = '';
- if ($secondForm !== false) {
-  $secondFormId = $secondForm->entry_id;
-  $cleanedData  = formatData($secondForm->fields);
- }
+$secondForm   = searchSecondForm(reset($attendeeDetails));
+$secondFormId = '';
+if ($secondForm !== false) {
+    $secondFormId = $secondForm->entry_id;
+    $cleanedData  = formatData($secondForm->fields);
+}
 ?>
 
 <div>
@@ -65,10 +65,10 @@
 
                     <?php if (esLink($initiative['value'])): ?>
                         <?php
-                         $url = $initiative['value'];
-                         if (! preg_match('/^https?:\/\//', $url)) {
-                          $url = 'https://' . $url;
-                         }
+                        $url = $initiative['value'];
+                        if (! preg_match('/^https?:\/\//', $url)) {
+                            $url = 'https://' . $url;
+                        }
                         ?>
                         <a href="<?php echo htmlspecialchars($url); ?>" target="_blank" rel="noopener noreferrer">
                             Ver adjunto
@@ -83,7 +83,7 @@
         <br />
         <a href="<?php echo BASE_URL ?>" class="btn btn-primary mb-5">Volver</a>
         <a href="<?php echo BASE_URL ?>formulario/<?php echo $secondFormId ?>">
-            <button class="btn btn-success mb-5" id="evaluar"                                                                                                                                                                                                                                                     <?php echo $secondForm ? '' : 'disabled' ?>>
+            <button class="btn btn-success mb-5" id="evaluar" <?php echo $secondForm ? '' : 'disabled' ?>>
                 Evaluar
             </button>
         </a>
