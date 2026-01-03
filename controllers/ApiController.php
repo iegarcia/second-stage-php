@@ -2,97 +2,95 @@
 
 function getData()
 {
- $url      = "https://premiosostenibilidad.com.ar/wp-json/mo/v1";
- $response = file_get_contents($url . "/enrolled");
+    $url      = "https://premiosostenibilidad.com.ar/wp-json/mo/v1";
+    $response = file_get_contents($url . "/enrolled");
 
- $data = json_decode($response);
+    $data = json_decode($response);
 
- $_SESSION["attendees"]              = $data;
- $_SESSION["inscriptions"]           = getInscriptions();
- $_SESSION["second_forms"]           = getSecondForms();
- $_SESSION["integrated_reports"]     = getReportsData("3491");
- $_SESSION["sustainability_reports"] = getReportsData("3458");
-//  $_SESSION["innovation_reports"]  = getReportsData("2764"); // Revisar si la funcion aplica para este formulario
+    $_SESSION["attendees"]              = $data;
+    $_SESSION["inscriptions"]           = getInscriptions();
+    $_SESSION["second_forms"]           = getSecondForms();
+    $_SESSION["integrated_reports"]     = getReportsData("3491");
+    $_SESSION["sustainability_reports"] = getReportsData("3458");
+    //  $_SESSION["innovation_reports"]  = getReportsData("2764"); // Revisar si la funcion aplica para este formulario
 }
 
 function getSecondForms()
 {
- $excludedForms = ["2768", "3491", "3458", "2764"];
- $data          = $_SESSION["attendees"];
+    $excludedForms = ["2768", "3491", "3458", "2764"];
+    $data          = $_SESSION["attendees"];
 
- $filtered = array_filter($data, function ($item) use ($excludedForms) {
-  return ! in_array($item->form_id, $excludedForms);
- });
+    $filtered = array_filter($data, function ($item) use ($excludedForms) {
+        return ! in_array($item->form_id, $excludedForms);
+    });
 
- return $filtered;
+    return formatData($filtered);
 }
 
 function filterByForm($id)
 {
- $data         = $_SESSION["attendees"];
- $filteredData = array_filter($data, function ($a) use ($id) {
-  return $a->form_id === $id;
- });
+    $data         = $_SESSION["attendees"];
+    $filteredData = array_filter($data, function ($a) use ($id) {
+        return $a->form_id === $id;
+    });
 
- return $filteredData;
+    return $filteredData;
 }
 
 function getInscriptions()
 {
- $inscriptions        = filterByForm("2768");
- $cleanedInscriptions = [];
+    $inscriptions        = filterByForm("2768");
+    $cleanedInscriptions = [];
 
- foreach ($inscriptions as $key => $value) {
-  $inscriptionsValues = json_decode($value->fields, true);
-  array_push($cleanedInscriptions, [
-   "id"         => $inscriptions[$key]->entry_id,
-   "form_id"    => $inscriptions[$key]->form_id,
-   "name"       => $inscriptionsValues["16"]["value"],
-   "email"      => $inscriptionsValues["1"]["value"],
-   "company"    => $inscriptionsValues["3"]["value"],
-   "initiative" => $inscriptionsValues["2"]["value"],
-   "category"   => $inscriptionsValues["4"]["value"],
-  ]);
+    foreach ($inscriptions as $key => $value) {
+        $inscriptionsValues = json_decode($value->fields, true);
+        array_push($cleanedInscriptions, [
+            "id"         => $inscriptions[$key]->entry_id,
+            "form_id"    => $inscriptions[$key]->form_id,
+            "name"       => $inscriptionsValues["16"]["value"],
+            "email"      => $inscriptionsValues["1"]["value"],
+            "company"    => $inscriptionsValues["3"]["value"],
+            "initiative" => $inscriptionsValues["2"]["value"],
+            "category"   => $inscriptionsValues["4"]["value"],
+        ]);
+    }
+    usort($cleanedInscriptions, function ($a, $b) {
+        return strcmp($a['name'], $b['name']);
+    });
 
- }
- usort($cleanedInscriptions, function ($a, $b) {
-  return strcmp($a['name'], $b['name']);
- });
-
- return $cleanedInscriptions;
+    return $cleanedInscriptions;
 }
 
 function getReportsData($formId)
 {
- $reports = filterByForm($formId);
+    $reports = filterByForm($formId);
+    $cleanedReports = [];
 
- $cleanedReports = [];
+    foreach ($reports as $key => $value) {
+        $reportsValues = json_decode($value->fields, true);
+        array_push($cleanedReports, [
+            "id"       => $reports[$key]->entry_id,
+            "name"     => $reportsValues["1"]["value"],
+            "email"    => $reportsValues["14"]["value"],
+            "company"  => $reportsValues["2"]["value"],
+            "report"   => $reportsValues["4"]["value"],
+            "category" => $reportsValues["10"]["value"],
+            "report_url" => $reportsValues["13"]["value"],
+            "report_ddjj" => $reportsValues["15"]["value"],
+        ]);
+    }
 
- foreach ($reports as $key => $value) {
-  $integratedValues = json_decode($value->fields, true);
-  array_push($cleanedReports, [
-   "id"       => $reports[$key]->entry_id,
-   "name"     => $integratedValues["1"]["value"],
-   "email"    => $integratedValues["14"]["value"],
-   "company"  => $integratedValues["2"]["value"],
-   "report"   => $integratedValues["4"]["value"],
-   "category" => $integratedValues["10"]["value"],
-  ]);
-
- }
-
- return $cleanedReports;
+    return $cleanedReports;
 }
 
 function getDataById($id)
 {
 
- $data = $_SESSION["attendees"];
+    $data = $_SESSION["attendees"];
 
- $attendeeData = array_filter($data, function ($d) use ($id) {
-  return $d->entry_id === $id;
- });
+    $attendeeData = array_filter($data, function ($d) use ($id) {
+        return $d->entry_id === $id;
+    });
 
- return json_decode($attendeeData[0]->fields);
-
+    return json_decode($attendeeData[0]->fields);
 }

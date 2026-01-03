@@ -39,8 +39,8 @@ $attendees = $_SESSION["inscriptions"];
                     <th>Iniciativa</th>
                     <th>Empresa</th>
                     <th>Categoría</th>
-                    <!-- <th>¿Se puede evaluar?</th>
-                    <th>Estado</th> -->
+                    <th>¿Apto evaluación?</th>
+                    <th>Estado</th>
                 </tr>
             </thead>
             <tbody>

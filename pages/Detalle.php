@@ -6,23 +6,26 @@ $inscriptions = $_SESSION["inscriptions"];
 $attendeeDetails = array_filter($inscriptions, function ($a) use ($id) {
     return ($a["id"]) == $id;
 });
-
-$secondForm   = searchSecondForm(reset($attendeeDetails));
+$attendeeDetails = reset($attendeeDetails); // Achicar array
 $secondFormId = '';
-if ($secondForm !== false) {
-    $secondFormId = $secondForm->entry_id;
-    $cleanedData  = formatData($secondForm->fields);
+
+if (isReport($attendeeDetails)) {
+    $secondForm = searchReportsData($attendeeDetails);
+    $secondFormId = $secondForm["id"];
+    $cleanedData = $secondForm;
+} else {
+    $secondForm = searchSecondForm($attendeeDetails);
+    if ($secondForm !== false) {
+        $secondFormId = $secondForm->entry_id;
+        $cleanedData  = formatData($secondForm->fields);
+    }
 }
+
+var_dump($cleanedData);
+
 ?>
 
 <div>
-    <!-- <div class="d-flex text-light spinner-container mt-4">
-        <div class="spinner-border mt-4 spinner-size text-dark" role="status"></div>
-        <h4 class="text-dark mt-3 mb-3">
-            Obteniendo datos. Por favor espere...
-        </h4>
-    </div> -->
-
     <br />
     <h2 class="text-center text-decoration-underline" id="top">
         Presentación
@@ -59,26 +62,101 @@ if ($secondForm !== false) {
             </button>
         </div>
         <ul>
-            <?php foreach ($cleanedData as $initiative): ?>
-                <li>
-                    <strong><?php echo htmlspecialchars($initiative["name"]); ?></strong><br>
+            <li><strong>Nombre</strong><br><?= htmlspecialchars($cleanedData['name']) ?></li>
+            <hr>
+            <li><strong>Email</strong><br><?= htmlspecialchars($cleanedData['email']) ?></li>
+            <hr>
+            <li><strong>Empresa</strong><br><?= htmlspecialchars($cleanedData['company']) ?></li>
+            <hr>
+            <li>
+                <strong>
+                    <?php
+                    if (isReport($attendeeDetails)) {
+                        echo 'Nombre del Reporte';
+                    } else {
+                        echo 'Nombre de la iniciativa';
+                    }
+                    ?>
+                </strong><br>
+                <?php
+                if (isReport($attendeeDetails)) {
+                    echo htmlspecialchars($cleanedData['report']);
+                } else {
+                    echo htmlspecialchars($cleanedData['initiative']);
+                }
+                ?>
+            </li>
+            <hr>
 
-                    <?php if (esLink($initiative['value'])): ?>
+            <li><strong>Categoría</strong><br><?= htmlspecialchars($cleanedData['category']) ?></li>
+            <hr>
+
+            <?php if (isReport($attendeeDetails)): ?>
+                <li>
+                    <strong>Link del Reporte</strong><br>
+                    <?php if (esLink($cleanedData['report_url'])): ?>
                         <?php
-                        $url = $initiative['value'];
-                        if (! preg_match('/^https?:\/\//', $url)) {
+                        $url = $cleanedData['report_url'];
+                        if (!preg_match('/^https?:\/\//', $url)) {
                             $url = 'https://' . $url;
                         }
                         ?>
-                        <a href="<?php echo htmlspecialchars($url); ?>" target="_blank" rel="noopener noreferrer">
+                        <a href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">Ver adjunto</a>
+                    <?php else: ?>
+                        <?= htmlspecialchars($cleanedData['report_url']) ?>
+                    <?php endif; ?>
+                </li>
+                <hr>
+                <li>
+                    <strong>Declaración Jurada</strong><br>
+                    <?php if (esLink($cleanedData['report_ddjj'])): ?>
+                        <?php
+                        $url = $cleanedData['report_ddjj'];
+                        if (!preg_match('/^https?:\/\//', $url)) {
+                            $url = 'https://' . $url;
+                        }
+                        ?>
+                        <a href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">Ver adjunto</a>
+                    <?php else: ?>
+                        <?= htmlspecialchars($cleanedData['report_ddjj']) ?>
+                    <?php endif; ?>
+                </li>
+                <hr>
+            <?php endif; ?>
+
+            <?php
+            $contador = 1;
+
+            while (
+                isset($cleanedData["question_{$contador}_title"]) &&
+                isset($cleanedData["question_{$contador}_value"])
+            ):
+                $title = $cleanedData["question_{$contador}_title"];
+                $value = $cleanedData["question_{$contador}_value"];
+            ?>
+                <li>
+                    <strong><?= htmlspecialchars($title) ?></strong><br>
+
+                    <?php if (esLink($value)): ?>
+                        <?php
+                        $url = $value;
+                        if (!preg_match('/^https?:\/\//', $url)) {
+                            $url = 'https://' . $url;
+                        }
+                        ?>
+                        <a href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">
                             Ver adjunto
                         </a>
                     <?php else: ?>
-                        <?php echo htmlspecialchars($initiative['value']); ?>
+                        <?= nl2br(htmlspecialchars($value)) ?>
                     <?php endif; ?>
+
                     <hr>
                 </li>
-            <?php endforeach; ?>
+            <?php
+                $contador++;
+            endwhile;
+            ?>
         </ul>
         <br />
         <a href="<?php echo BASE_URL ?>" class="btn btn-primary mb-5">Volver</a>
@@ -90,9 +168,6 @@ if ($secondForm !== false) {
     <?php else: ?>
         <div class="alert alert-info">
             El formulario se habilitará cuando los datos de la segunda instancia de inscripción estén disponibles
-        </div>
-        <div class="alert alert-danger">
-            Ocurrió un error al obtener los registros o el participante no ha completado la postulación
         </div>
         <a href="<?php echo BASE_URL ?>" class="btn btn-primary mb-5">Volver</a>
     <?php endif; ?>
