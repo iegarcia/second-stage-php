@@ -1,5 +1,5 @@
 <?php
-require_once "./controllers/HomeController.php";
+require_once __DIR__ . '/../controllers/HomeController.php';
 // include_once __DIR__ . '/../components/ExportButton.php';
 include_once __DIR__ . '/../services/db.php';
 // include_once __DIR__ . '/../services/api.php';
@@ -10,7 +10,7 @@ $attendees = $_SESSION["inscriptions"];
 
 <div class="container">
     <div class="mt-5" style="background-color: white;">
-        <img src="<?php echo './assets/img/logo_blanco.png'; ?>" alt="logo" width="100%" />
+        <img src="<?php echo BASE_URL; ?>assets/img/logo_blanco.png" alt="logo" width="100%" />
         <hr />
         <h2 class="text-center text-decoration-underline mt-3">Empresas inscriptas</h2>
         <hr />
@@ -47,8 +47,9 @@ $attendees = $_SESSION["inscriptions"];
                 <?php foreach ($attendees as $value): ?>
                     <tr>
 
-                        <td><a href="<?= BASE_URL ?>detalle/<?= $value["id"]; ?>">
-                                <?= $value['name']; ?></a></td>
+                        <td>
+                            <a href="<?= BASE_URL ?>detalle/<?= $value["id"]; ?>"><?= $value['name']; ?></a>
+                        </td>
                         <td><?= $value['initiative']; ?></td>
                         <td><?= $value['company']; ?></td>
                         <td><?= $value['category']; ?></td>

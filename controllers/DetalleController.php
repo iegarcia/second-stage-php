@@ -1,8 +1,20 @@
 <?php
 
+require_once __DIR__ . '/ApiController.php';
+
+// Garantizar que los datos de sesión estén disponibles
+if (empty($_SESSION['attendees'])) {
+    getData();
+}
+
 function searchSecondForm($attendeeDetails)
 {
     $proposals = $_SESSION["second_forms"];
+    // Si no hay formularios de segunda instancia, retornar null
+    if (empty($proposals)) {
+        return null;
+    }
+    
     $email    = $attendeeDetails["email"];
     $category = $attendeeDetails["category"];
 

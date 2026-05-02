@@ -1,10 +1,12 @@
 <?php
 session_start();
-// Incluir archivos de componentes básicos (partials)
-include_once __DIR__ . "/partials/pageStart.php";
 
+// Definir constantes ANTES de incluir partials
 define('BASE_URL', '/second-stage-php/');
 define('BASE_PATH', __DIR__ . '/');
+
+// Incluir archivos de componentes básicos (partials)
+include_once __DIR__ . "/partials/pageStart.php";
 
 $page = $_GET['page'] ?? 'home'; // Por defecto, carga 'home'
 
@@ -19,9 +21,23 @@ if (preg_match('/^([a-zA-Z0-9_-]+)\/(\d+)$/', $page, $matches)) {
     $id   = (int)$matches[2];
 }
 
+// Mapeo de rutas especiales a archivos de reportes
+$reportesRoutes = [
+    'sostenibilidad' => 'reportes/ReporteSostenibilidad',
+    'integrado' => 'reportes/ReporteIntegrado',
+    'innovacion' => 'reportes/ReporteInnovacion',
+];
+
 // Ruta al archivo correspondiente (resuelta con realpath para evitar LFI)
 $pagesDir = realpath(__DIR__ . '/pages');
-$pageFile = __DIR__ . "/pages/$page.php";
+
+// // Verificar si es una ruta de reporte
+if (isset($reportesRoutes[$page])) {
+    $pageFile = __DIR__ . "/pages/" . $reportesRoutes[$page] . ".php";
+} else {
+    $pageFile = __DIR__ . "/pages/$page.php";
+}
+
 $real = realpath($pageFile);
 
 if ($real && $pagesDir && strpos($real, $pagesDir) === 0 && is_file($real)) {

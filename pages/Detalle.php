@@ -1,5 +1,5 @@
 <?php
-require_once "controllers/DetalleController.php";
+require_once __DIR__ . '/../controllers/DetalleController.php';
 
 $inscriptions = $_SESSION["inscriptions"];
 
@@ -8,20 +8,39 @@ $attendeeDetails = array_filter($inscriptions, function ($a) use ($id) {
 });
 $attendeeDetails = reset($attendeeDetails); // Achicar array
 $secondFormId = '';
+$cleanedData = null;
 
 if (isReport($attendeeDetails)) {
     $secondForm = searchReportsData($attendeeDetails);
-    $secondFormId = $secondForm["id"];
-    $cleanedData = $secondForm;
+    if ($secondForm) {
+        $secondFormId = $secondForm["id"];
+        $cleanedData = $secondForm;
+    }
 } else {
     $secondForm = searchSecondForm($attendeeDetails);
-    if ($secondForm !== false) {
+    if ($secondForm !== false && $secondForm !== null) {
         $secondFormId = $secondForm->entry_id;
         $cleanedData  = formatData($secondForm->fields);
     }
 }
 
-var_dump($cleanedData);
+// Determinar URL de evaluación según categoría
+function getEvalUrl($category, $secondFormId) {
+    $cat = strtolower($category);
+
+    if (strpos($cat, 'reporte integrado') !== false) {
+        return BASE_URL . 'integrado/' . $secondFormId;
+    } elseif (strpos($cat, 'innovación') !== false || strpos($cat, 'innovacion') !== false) {
+        return BASE_URL . 'innovacion/' . $secondFormId;
+    } elseif (strpos($cat, 'reporte de sostenibilidad') !== false || strpos($cat, 'sostenibilidad') !== false) {
+        return BASE_URL . 'sostenibilidad/' . $secondFormId;
+    } else {
+        // Primera instancia (Grandes Empresas, PYMES, etc.)
+        return BASE_URL . 'formulario/' . $secondFormId;
+    }
+}
+
+$evalUrl = getEvalUrl($attendeeDetails['category'] ?? '', $secondFormId);
 
 ?>
 
@@ -160,7 +179,7 @@ var_dump($cleanedData);
         </ul>
         <br />
         <a href="<?php echo BASE_URL ?>" class="btn btn-primary mb-5">Volver</a>
-        <a href="<?php echo BASE_URL ?>formulario/<?php echo $secondFormId ?>">
+        <a href="<?php echo $evalUrl ?>">
             <button class="btn btn-success mb-5" id="evaluar" <?php echo $secondForm ? '' : 'disabled' ?>>
                 Evaluar
             </button>

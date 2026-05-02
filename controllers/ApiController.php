@@ -24,7 +24,8 @@ function getSecondForms()
         return ! in_array($item->form_id, $excludedForms);
     });
 
-    return formatData($filtered);
+    // return formatData($filtered);
+    return $filtered;
 }
 
 function filterByForm($id)
