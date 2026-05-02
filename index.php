@@ -18,22 +18,22 @@ $id = null;
 if (preg_match('/^([a-zA-Z0-9_-]+)\/(\d+)$/', $page, $matches)) {
     // extrae el nombre de la página y el id
     $page = $matches[1];
-    $id   = (int)$matches[2];
+    $id   = (int) $matches[2];
 }
 
 // Mapeo de rutas especiales a archivos de reportes
-$reportesRoutes = [
-    'sostenibilidad' => 'reportes/ReporteSostenibilidad',
-    'integrado' => 'reportes/ReporteIntegrado',
-    'innovacion' => 'reportes/ReporteInnovacion',
+$reportsRoutes = [
+    'sostenibilidad' => 'reports/ReporteSostenibilidad',
+    'integrado'      => 'reports/ReporteIntegrado',
+    'innovacion'     => 'reports/ReporteInnovacion',
 ];
 
 // Ruta al archivo correspondiente (resuelta con realpath para evitar LFI)
 $pagesDir = realpath(__DIR__ . '/pages');
 
 // // Verificar si es una ruta de reporte
-if (isset($reportesRoutes[$page])) {
-    $pageFile = __DIR__ . "/pages/" . $reportesRoutes[$page] . ".php";
+if (isset($reportsRoutes[$page])) {
+    $pageFile = __DIR__ . "/pages/" . $reportsRoutes[$page] . ".php";
 } else {
     $pageFile = __DIR__ . "/pages/$page.php";
 }

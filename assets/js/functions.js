@@ -72,24 +72,6 @@ export const isEmail = (text) => {
   return emailRegex.test(text);
 };
 
-export const formatData = (data) => {
-  const regex = /"\d+":/g;
-  const objectsArray = data.split(regex);
-  objectsArray.shift();
-
-  const results = [];
-  objectsArray.map((o, i) => {
-    let formatString = JSON.parse(o.slice(0, -1));
-    results.push({
-      idx: i,
-      name: formatString.name,
-      value: formatString.value,
-    });
-  });
-
-  return results;
-};
-
 export const redirectToEval = (formId, attId, id) => {
   let res = "";
 
