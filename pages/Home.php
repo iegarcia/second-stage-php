@@ -1,11 +1,11 @@
 <?php
-require_once __DIR__ . '/../controllers/HomeController.php';
-// include_once __DIR__ . '/../components/ExportButton.php';
-include_once __DIR__ . '/../services/db.php';
-// include_once __DIR__ . '/../services/api.php';
-// include_once __DIR__ . '/../assets/js/functions.php';
-$attendees = $_SESSION["inscriptions"];
-// var_dump($_SERVER);
+    require_once __DIR__ . '/../controllers/HomeController.php';
+    // include_once __DIR__ . '/../components/ExportButton.php';
+    include_once __DIR__ . '/../services/db.php';
+    // include_once __DIR__ . '/../services/api.php';
+    // include_once __DIR__ . '/../assets/js/functions.php';
+    $attendees = $_SESSION["inscriptions"];
+    // var_dump($_SERVER);
 ?>
 
 <div class="container">
@@ -48,11 +48,11 @@ $attendees = $_SESSION["inscriptions"];
                     <tr>
 
                         <td>
-                            <a href="<?= BASE_URL ?>detalle/<?= $value["id"]; ?>"><?= $value['name']; ?></a>
+                            <a href="<?php echo BASE_URL ?>detalle/<?php echo $value["id"]; ?>"><?php echo $value['name']; ?></a>
                         </td>
-                        <td><?= $value['initiative']; ?></td>
-                        <td><?= $value['company']; ?></td>
-                        <td><?= $value['category']; ?></td>
+                        <td><?php echo $value['initiative']; ?></td>
+                        <td><?php echo $value['company']; ?></td>
+                        <td><?php echo $value['category']; ?></td>
                     </tr>
                 <?php endforeach; ?>
                 <!-- <td>

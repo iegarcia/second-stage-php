@@ -1,31 +1,32 @@
 <?php
-require_once __DIR__ . '/../controllers/DetalleController.php';
+    require_once __DIR__ . '/../controllers/DetalleController.php';
 
-$inscriptions = $_SESSION["inscriptions"];
+    $inscriptions = $_SESSION["inscriptions"];
 
-$attendeeDetails = array_filter($inscriptions, function ($a) use ($id) {
+    $attendeeDetails = array_filter($inscriptions, function ($a) use ($id) {
     return ($a["id"]) == $id;
-});
-$attendeeDetails = reset($attendeeDetails); // Achicar array
-$secondFormId = '';
-$cleanedData = null;
+    });
+    $attendeeDetails = reset($attendeeDetails); // Achicar array
+    $secondFormId    = '';
+    $cleanedData     = null;
 
-if (isReport($attendeeDetails)) {
+    if (isReport($attendeeDetails)) {
     $secondForm = searchReportsData($attendeeDetails);
     if ($secondForm) {
         $secondFormId = $secondForm["id"];
-        $cleanedData = $secondForm;
+        $cleanedData  = $secondForm;
     }
-} else {
+    } else {
     $secondForm = searchSecondForm($attendeeDetails);
     if ($secondForm !== false && $secondForm !== null) {
         $secondFormId = $secondForm->entry_id;
         $cleanedData  = formatData($secondForm->fields);
     }
-}
+    }
 
-// Determinar URL de evaluación según categoría
-function getEvalUrl($category, $secondFormId) {
+    // Determinar URL de evaluación según categoría
+    function getEvalUrl($category, $secondFormId)
+    {
     $cat = strtolower($category);
 
     if (strpos($cat, 'reporte integrado') !== false) {
@@ -38,10 +39,9 @@ function getEvalUrl($category, $secondFormId) {
         // Primera instancia (Grandes Empresas, PYMES, etc.)
         return BASE_URL . 'formulario/' . $secondFormId;
     }
-}
+    }
 
-$evalUrl = getEvalUrl($attendeeDetails['category'] ?? '', $secondFormId);
-
+    $evalUrl = getEvalUrl($attendeeDetails['category'] ?? '', $secondFormId);
 ?>
 
 <div>
@@ -81,33 +81,33 @@ $evalUrl = getEvalUrl($attendeeDetails['category'] ?? '', $secondFormId);
             </button>
         </div>
         <ul>
-            <li><strong>Nombre</strong><br><?= htmlspecialchars($cleanedData['name']) ?></li>
+            <li><strong>Nombre</strong><br><?php echo htmlspecialchars($cleanedData['name']) ?></li>
             <hr>
-            <li><strong>Email</strong><br><?= htmlspecialchars($cleanedData['email']) ?></li>
+            <li><strong>Email</strong><br><?php echo htmlspecialchars($cleanedData['email']) ?></li>
             <hr>
-            <li><strong>Empresa</strong><br><?= htmlspecialchars($cleanedData['company']) ?></li>
+            <li><strong>Empresa</strong><br><?php echo htmlspecialchars($cleanedData['company']) ?></li>
             <hr>
             <li>
                 <strong>
                     <?php
-                    if (isReport($attendeeDetails)) {
-                        echo 'Nombre del Reporte';
-                    } else {
-                        echo 'Nombre de la iniciativa';
-                    }
+                        if (isReport($attendeeDetails)) {
+                            echo 'Nombre del Reporte';
+                        } else {
+                            echo 'Nombre de la iniciativa';
+                        }
                     ?>
                 </strong><br>
                 <?php
-                if (isReport($attendeeDetails)) {
-                    echo htmlspecialchars($cleanedData['report']);
-                } else {
-                    echo htmlspecialchars($cleanedData['initiative']);
-                }
+                    if (isReport($attendeeDetails)) {
+                        echo htmlspecialchars($cleanedData['report']);
+                    } else {
+                        echo htmlspecialchars($cleanedData['initiative']);
+                    }
                 ?>
             </li>
             <hr>
 
-            <li><strong>Categoría</strong><br><?= htmlspecialchars($cleanedData['category']) ?></li>
+            <li><strong>Categoría</strong><br><?php echo htmlspecialchars($cleanedData['category']) ?></li>
             <hr>
 
             <?php if (isReport($attendeeDetails)): ?>
@@ -115,14 +115,14 @@ $evalUrl = getEvalUrl($attendeeDetails['category'] ?? '', $secondFormId);
                     <strong>Link del Reporte</strong><br>
                     <?php if (esLink($cleanedData['report_url'])): ?>
                         <?php
-                        $url = $cleanedData['report_url'];
-                        if (!preg_match('/^https?:\/\//', $url)) {
-                            $url = 'https://' . $url;
-                        }
+                            $url = $cleanedData['report_url'];
+                            if (! preg_match('/^https?:\/\//', $url)) {
+                                $url = 'https://' . $url;
+                            }
                         ?>
-                        <a href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">Ver adjunto</a>
+                        <a href="<?php echo htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">Ver adjunto</a>
                     <?php else: ?>
-                        <?= htmlspecialchars($cleanedData['report_url']) ?>
+                        <?php echo htmlspecialchars($cleanedData['report_url']) ?>
                     <?php endif; ?>
                 </li>
                 <hr>
@@ -130,51 +130,51 @@ $evalUrl = getEvalUrl($attendeeDetails['category'] ?? '', $secondFormId);
                     <strong>Declaración Jurada</strong><br>
                     <?php if (esLink($cleanedData['report_ddjj'])): ?>
                         <?php
-                        $url = $cleanedData['report_ddjj'];
-                        if (!preg_match('/^https?:\/\//', $url)) {
-                            $url = 'https://' . $url;
-                        }
+                            $url = $cleanedData['report_ddjj'];
+                            if (! preg_match('/^https?:\/\//', $url)) {
+                                $url = 'https://' . $url;
+                            }
                         ?>
-                        <a href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">Ver adjunto</a>
+                        <a href="<?php echo htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">Ver adjunto</a>
                     <?php else: ?>
-                        <?= htmlspecialchars($cleanedData['report_ddjj']) ?>
+                        <?php echo htmlspecialchars($cleanedData['report_ddjj']) ?>
                     <?php endif; ?>
                 </li>
                 <hr>
             <?php endif; ?>
 
             <?php
-            $contador = 1;
+                $contador = 1;
 
-            while (
-                isset($cleanedData["question_{$contador}_title"]) &&
-                isset($cleanedData["question_{$contador}_value"])
-            ):
-                $title = $cleanedData["question_{$contador}_title"];
-                $value = $cleanedData["question_{$contador}_value"];
+                while (
+                    isset($cleanedData["question_{$contador}_title"]) &&
+                    isset($cleanedData["question_{$contador}_value"])
+                ):
+                    $title = $cleanedData["question_{$contador}_title"];
+                    $value = $cleanedData["question_{$contador}_value"];
             ?>
                 <li>
-                    <strong><?= htmlspecialchars($title) ?></strong><br>
+                    <strong><?php echo htmlspecialchars($title) ?></strong><br>
 
                     <?php if (esLink($value)): ?>
                         <?php
-                        $url = $value;
-                        if (!preg_match('/^https?:\/\//', $url)) {
-                            $url = 'https://' . $url;
-                        }
+                            $url = $value;
+                                if (! preg_match('/^https?:\/\//', $url)) {
+                                    $url = 'https://' . $url;
+                                }
                         ?>
-                        <a href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">
+                        <a href="<?php echo htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">
                             Ver adjunto
                         </a>
                     <?php else: ?>
-                        <?= nl2br(htmlspecialchars($value)) ?>
+                        <?php echo nl2br(htmlspecialchars($value)) ?>
                     <?php endif; ?>
 
                     <hr>
                 </li>
             <?php
                 $contador++;
-            endwhile;
+                endwhile;
             ?>
         </ul>
         <br />
