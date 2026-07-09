@@ -90,7 +90,7 @@ class Formulario {
         )";
 
         $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute($this->mapearDatos($datos));
+        return $stmt->execute($this->mapearDatosInsert($datos));
     }
 
     private function actualizar($datos, $id) {
@@ -110,14 +110,14 @@ class Formulario {
             cerrado = :cerrado
             WHERE id = :id";
 
-        $datosMapeados = $this->mapearDatos($datos);
+        $datosMapeados = $this->mapearDatosUpdate($datos);
         $datosMapeados[':id'] = $id;
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($datosMapeados);
     }
 
-    private function mapearDatos($datos) {
+    private function mapearDatosInsert($datos) {
         return array(
             ':persona_empresa_organizacion' => $datos['persona_empresa_organizacion'],
             ':iniciativa' => $datos['iniciativa'],
@@ -135,7 +135,25 @@ class Formulario {
             ':mencion_clima_puntaje' => $datos['mencion_clima_puntaje'],
             ':comentarios' => $datos['comentarios'],
             ':parcial' => $datos['parcial'] === '1' ? 1 : 0,
-            ':cerrado' => $datos['parcial'] === '1' ? 0 : 1,
+            ':cerrado' => $datos['cerrado'] ?? ($datos['parcial'] === '1' ? 0 : 1),
+        );
+    }
+
+    private function mapearDatosUpdate($datos) {
+        return array(
+            ':puntaje_iniciativa_general' => $datos['puntaje_iniciativa_general'],
+            ':puntaje_gestion_ambiental' => $datos['puntaje_gestion_ambiental'],
+            ':puntaje_gestion_social' => $datos['puntaje_gestion_social'],
+            ':puntaje_gestion_economica' => $datos['puntaje_gestion_economica'],
+            ':puntaje_total' => $datos['puntaje_total'],
+            ':merece_premio' => $datos['merece_premio'],
+            ':mencion_diversidad_justificacion' => $datos['mencion_diversidad_justificacion'],
+            ':mencion_diversidad_puntaje' => $datos['mencion_diversidad_puntaje'],
+            ':mencion_clima_justificacion' => $datos['mencion_clima_justificacion'],
+            ':mencion_clima_puntaje' => $datos['mencion_clima_puntaje'],
+            ':comentarios' => $datos['comentarios'],
+            ':parcial' => $datos['parcial'] === '1' ? 1 : 0,
+            ':cerrado' => $datos['cerrado'] ?? ($datos['parcial'] === '1' ? 0 : 1),
         );
     }
 }

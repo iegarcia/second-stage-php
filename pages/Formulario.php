@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../controllers/FormularioController.php';
+include_once __DIR__ . '/../helpers/functions.php';
+
 
 $proposals = $_SESSION["second_forms"] ?? [];
 
@@ -8,7 +10,7 @@ $proposalDetails = array_filter($proposals, function ($a) use ($id) {
 });
 
 $attendeeData = getDetails(reset($proposalDetails)->fields);
-
+// var_dump($attendeeData);
 // Obtener datos guardados si existen
 $datosGuardados = getDatosGuardados(
     $attendeeData["people"],
@@ -16,9 +18,17 @@ $datosGuardados = getDatosGuardados(
     $_SESSION["user"]["name"]
 );
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// Verificar si ya está cerrado (no se puede modificar)
+$estaCerrado = $datosGuardados && $datosGuardados['cerrado'] == 1;
+$disabledAttr = $estaCerrado ? 'disabled' : '';
 
-    if (isset($_POST["parcial"])) {
+// Variable para mensaje de confirmación
+$mensajeExito = null;
+
+// Solo procesar POST si no está cerrado
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
+
+    if (isset($_POST["parcial"]) && $_POST["parcial"] == "1") {
         $_POST["cerrado"] = 0;
     } else {
         $_POST["cerrado"] = 1;
@@ -27,7 +37,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_POST["persona_empresa_organizacion"] = $attendeeData["people"];
     $_POST["iniciativa"] = $attendeeData["initiative"];
     $_POST["categoria"] = $attendeeData["category"];
-    procesarFormulario($_POST);
+
+    $resultado = procesarFormulario($_POST);
+
+    // Si guardó correctamente, mostrar mensaje y redirigir
+    if ($resultado['success']) {
+        $mensajeExito = $resultado['tipo'];
+    }
 }
 
 ?>
@@ -55,23 +71,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <br>
         <table class="table table-bordered">
             <tbody>
-<tr>
-<td><label>Persona / Empresa / Organización:</label></td>
-<td><?= $attendeeData["people"] ?></td>
-</tr>
-<tr>
-<td><label>Nombre Iniciativa:</label></td>
-<td><?= $attendeeData["initiative"] ?></td>
-</tr>
-</tbody>
-</table>
-
-<?php if ($datosGuardados): ?>
-<div class="alert alert-info mt-3">
-    <strong>ℹ️ Hay datos guardados previamente.</strong> Los campos se han pre-llenado con la información guardada el <?= date('d/m/Y H:i', strtotime($datosGuardados['modificado_el'])) ?>
-</div>
-<?php endif; ?>
+                <tr>
+                    <td><label>Persona / Empresa / Organización:</label></td>
+                    <td><?= $attendeeData["people"] ?></td>
+                </tr>
+                <tr>
+                    <td><label>Nombre Iniciativa:</label></td>
+                    <td><?= $attendeeData["initiative"] ?></td>
+                </tr>
             </tbody>
+        </table>
+
+        <?php if ($estaCerrado): ?>
+            <div class="alert alert-warning mt-3">
+                <strong>Evaluación cerrada</strong><br>
+                Este formulario fue cerrado el <?= date('d/m/Y H:i', strtotime($datosGuardados['modificado_el'])) ?> y ya no puede ser modificado.
+            </div>
+        <?php elseif ($datosGuardados): ?>
+            <div class="alert alert-info mt-3">
+                <strong>Hay datos guardados previamente.</strong> Los campos se han pre-llenado con la información guardada el <?= date('d/m/Y H:i', strtotime($datosGuardados['modificado_el'])) ?>
+            </div>
+        <?php endif; ?>
+        </tbody>
         </table>
 
         <br>
@@ -93,35 +114,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             Herramientas de medición de impacto | Enfoque de largo plazo | Resultados 2021 a la fecha
                         </p>
                     </td>
-                    <td><input type="number" name="puntaje_iniciativa_general" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_iniciativa_general'] ?? '' ?>"></td>
+                    <td><input type="number" name="puntaje_iniciativa_general" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_iniciativa_general'] ?? '' ?>" <?= $disabledAttr ?>></td>
                 </tr>
 
                 <tr>
                     <td><strong>Dimensión Gestión Ambiental</strong> (máx. 25 puntos)</td>
-<td><input type="number" name="puntaje_gestion_ambiental" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_ambiental'] ?? '' ?>"></td>
-</tr>
-
-<tr>
-<td><strong>Dimensión Gestión Social</strong> (máx. 25 puntos)</td>
-<td><input type="number" name="puntaje_gestion_social" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_social'] ?? '' ?>"></td>
-</tr>
-
-<tr>
-<td><strong>Dimensión Gestión Económica</strong> (máx. 25 puntos)</td>
-<td><input type="number" name="puntaje_gestion_economica" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_economica'] ?? '' ?>"></td>
+                    <td><input type="number" name="puntaje_gestion_ambiental" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_ambiental'] ?? '' ?>" <?= $disabledAttr ?>></td>
                 </tr>
 
                 <tr>
-<td><strong>PUNTAJE TOTAL:</strong></td>
-<td><input type="text" name="puntaje_total" id="puntaje_total" class="form-control emphasis" readonly value="<?= $datosGuardados['puntaje_total'] ?? '' ?>"></td>
+                    <td><strong>Dimensión Gestión Social</strong> (máx. 25 puntos)</td>
+                    <td><input type="number" name="puntaje_gestion_social" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_social'] ?? '' ?>" <?= $disabledAttr ?>></td>
+                </tr>
+
+                <tr>
+                    <td><strong>Dimensión Gestión Económica</strong> (máx. 25 puntos)</td>
+                    <td><input type="number" name="puntaje_gestion_economica" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_economica'] ?? '' ?>" <?= $disabledAttr ?>></td>
+                </tr>
+
+                <tr>
+                    <td><strong>PUNTAJE TOTAL:</strong></td>
+                    <td><input type="text" name="puntaje_total" id="puntaje_total" class="form-control emphasis" readonly value="<?= $datosGuardados['puntaje_total'] ?? '' ?>"></td>
                 </tr>
             </tbody>
         </table>
 
-<div class="mb-3">
-<label><strong>¿Considera que la Iniciativa merece ser premiada?</strong></label>
-<textarea name="merece_premio" class="form-control light-emphasis" rows="3" placeholder="Responder SI o NO y justificar brevemente"><?= $datosGuardados['merece_premio'] ?? '' ?></textarea>
-</div>
+        <div class="mb-3">
+            <label><strong>¿Considera que la Iniciativa merece ser premiada?</strong></label>
+            <textarea name="merece_premio" class="form-control light-emphasis" rows="3" placeholder="Responder SI o NO y justificar brevemente" <?= $disabledAttr ?>><?= $datosGuardados['merece_premio'] ?? '' ?></textarea>
+        </div>
 
         <div class="form-header my-4">
             <p><strong>MENCIONES ESPECIALES</strong><br>De aplicar, utilizar escala 1 a 10 puntos por Mención</p>
@@ -136,10 +157,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </td>
                 </tr>
                 <tr>
-<td>
-<textarea name="mencion_diversidad_justificacion" class="form-control emphasis mb-2" rows="3" placeholder="Breve justificación"><?= $datosGuardados['mencion_diversidad_justificacion'] ?? '' ?></textarea>
-<input type="number" name="mencion_diversidad_puntaje" class="form-control emphasis" min="1" max="10" placeholder="Puntaje otorgado" value="<?= $datosGuardados['mencion_diversidad_puntaje'] ?? '' ?>">
-</td>
+                    <td>
+                        <textarea name="mencion_diversidad_justificacion" class="form-control emphasis mb-2" rows="3" placeholder="Breve justificación" <?= $disabledAttr ?>><?= $datosGuardados['mencion_diversidad_justificacion'] ?? '' ?></textarea>
+                        <input type="number" name="mencion_diversidad_puntaje" class="form-control emphasis" min="1" max="10" placeholder="Puntaje otorgado" value="<?= $datosGuardados['mencion_diversidad_puntaje'] ?? '' ?>" <?= $disabledAttr ?>>
+                    </td>
                 </tr>
             </tbody>
         </table>
@@ -153,21 +174,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </td>
                 </tr>
                 <tr>
-<td>
-<textarea name="mencion_clima_justificacion" class="form-control emphasis mb-2" rows="3" placeholder="Breve justificación"><?= $datosGuardados['mencion_clima_justificacion'] ?? '' ?></textarea>
-<input type="number" name="mencion_clima_puntaje" class="form-control emphasis" min="1" max="10" placeholder="Puntaje otorgado" value="<?= $datosGuardados['mencion_clima_puntaje'] ?? '' ?>">
-</td>
+                    <td>
+                        <textarea name="mencion_clima_justificacion" class="form-control emphasis mb-2" rows="3" placeholder="Breve justificación" <?= $disabledAttr ?>><?= $datosGuardados['mencion_clima_justificacion'] ?? '' ?></textarea>
+                        <input type="number" name="mencion_clima_puntaje" class="form-control emphasis" min="1" max="10" placeholder="Puntaje otorgado" value="<?= $datosGuardados['mencion_clima_puntaje'] ?? '' ?>" <?= $disabledAttr ?>>
+                    </td>
                 </tr>
             </tbody>
         </table>
 
-<div class="mb-3">
-<label><strong>COMENTARIOS</strong> (opcional)</label>
-<textarea name="comentarios" class="form-control text-dark" style="background-color:#b18fcc;" rows="3"><?= $datosGuardados['comentarios'] ?? '' ?></textarea>
-</div>
+        <div class="mb-3">
+            <label><strong>COMENTARIOS</strong> (opcional)</label>
+            <textarea name="comentarios" class="form-control text-dark" style="background-color:#b18fcc;" rows="3" <?= $disabledAttr ?>><?= $datosGuardados['comentarios'] ?? '' ?></textarea>
+        </div>
 
         <div class="form-check mb-4 emphasis">
-            <input type="checkbox" name="aceptacion_reglamento" class="form-check-input emphasis" id="aceptacionReglamento" required>
+            <input type="checkbox" name="aceptacion_reglamento" class="form-check-input emphasis" id="aceptacionReglamento" required <?= ($datosGuardados || $estaCerrado) ? 'checked ' : '' ?><?= $disabledAttr ?>>
             <label for="aceptacionReglamento" class="form-check-label text-semibold">
                 Manifiesto estar conforme con el Reglamento de Jurado y no poseer vínculos directos con la organización o personas concursantes, o competidores, que me impidan ser objetivo en la emisión de mi voto.
             </label>
@@ -176,43 +197,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input type="hidden" name="parcial" id="guardaParcial" value="0">
 
         <div class="mb-3">
-            <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
-            <button type="submit" class="btn btn-success">Enviar</button>
-            <button type="button" class="btn btn-secondary" onclick="habilitarBorrador(event)">Guardar y continuar más tarde</button>
+            <?php if (!$estaCerrado): ?>
+                <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
+                <button type="submit" class="btn btn-success">Enviar</button>
+                <button type="button" class="btn btn-secondary" onclick="habilitarBorrador(event)">Guardar y continuar más tarde</button>
+            <?php else: ?>
+                <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
+            <?php endif; ?>
         </div>
 
-<script>
-// Suma automática de puntajes
-const puntajeInputs = [
-'puntaje_iniciativa_general',
-'puntaje_gestion_ambiental',
-'puntaje_gestion_social',
-'puntaje_gestion_economica'
-];
-puntajeInputs.forEach(id => {
-const input = document.getElementsByName(id)[0];
-if (input) {
-input.addEventListener('input', calcularTotal);
-}
-});
+        <script>
+            // Suma automática de puntajes
+            const puntajeInputs = [
+                'puntaje_iniciativa_general',
+                'puntaje_gestion_ambiental',
+                'puntaje_gestion_social',
+                'puntaje_gestion_economica'
+            ];
+            puntajeInputs.forEach(id => {
+                const input = document.getElementsByName(id)[0];
+                if (input) {
+                    input.addEventListener('input', calcularTotal);
+                }
+            });
 
-function calcularTotal() {
-let total = 0;
-puntajeInputs.forEach(id => {
-const val = parseInt(document.getElementsByName(id)[0].value) || 0;
-total += val;
-});
-document.getElementById('puntaje_total').value = total;
-}
+            function calcularTotal() {
+                let total = 0;
+                puntajeInputs.forEach(id => {
+                    const val = parseInt(document.getElementsByName(id)[0].value) || 0;
+                    total += val;
+                });
+                document.getElementById('puntaje_total').value = total;
+            }
 
-// Calcular total inicial si hay datos guardados
-calcularTotal();
+            // Calcular total inicial si hay datos guardados
+            calcularTotal();
 
-const habilitarBorrador = (e) => {
-document.getElementById("guardaParcial").value = "1";
-e.target.form.submit();
-}
-</script>
+            const habilitarBorrador = (e) => {
+                document.getElementById("guardaParcial").value = "1";
+                e.target.form.submit();
+            }
+        </script>
+
+        <?php if ($mensajeExito): ?>
+            <?php showMessage(addslashes($mensajeExito), 'success'); ?>
+        <?php endif; ?>
 
     </form>
 
