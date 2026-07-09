@@ -1,11 +1,11 @@
 <?php
-    require_once __DIR__ . '/../controllers/HomeController.php';
-    // include_once __DIR__ . '/../components/ExportButton.php';
-    include_once __DIR__ . '/../services/db.php';
-    // include_once __DIR__ . '/../services/api.php';
-    // include_once __DIR__ . '/../assets/js/functions.php';
-    $attendees = $_SESSION["inscriptions"];
-    // var_dump($_SERVER);
+require_once __DIR__ . '/../controllers/HomeController.php';
+// include_once __DIR__ . '/../components/ExportButton.php';
+include_once __DIR__ . '/../services/db.php';
+// include_once __DIR__ . '/../services/api.php';
+// include_once __DIR__ . '/../assets/js/functions.js';
+$attendees = $_SESSION["inscriptions"];
+// var_dump($_SERVER);
 ?>
 
 <div class="container">
@@ -77,4 +77,15 @@
     <!-- <div class="alert alert-danger" role="alert">
         Ocurrió un error al obtener los registros, refresque la pagina e intente nuevamente.
     </div> -->
+
+    <?php if (isset($_GET['mensaje'])): ?>
+        <script type="module">
+            const mensaje = '<?php echo $_GET['mensaje']; ?>';
+            if (mensaje === 'enviado') {
+                showMessage('¡Evaluación enviada! Los datos fueron guardados correctamente. La evaluación está cerrada y no puede ser modificada.', 'success');
+            } else if (mensaje === 'borrador') {
+                showMessage('Borrador guardado. Los datos fueron guardados como borrador. Podés continuar la evaluación cuando lo necesites.', 'info');
+            }
+        </script>
+    <?php endif; ?>
 </div>
