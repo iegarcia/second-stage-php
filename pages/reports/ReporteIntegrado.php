@@ -1,20 +1,28 @@
 <?php
-    require_once __DIR__ . '/../../controllers/IntegradoController.php';
+require_once __DIR__ . '/../../controllers/IntegradoController.php';
+require_once __DIR__ . '/../../helpers/functions.php';
 
-    // Verificar que $id esté definido
-    if (! isset($id) || $id === null) {
+// Verificar que $id esté definido
+if (! isset($id) || $id === null) {
     // Extraer ID de la URL si no está definido
     $uri = $_SERVER['REQUEST_URI'] ?? '';
     if (preg_match('#integrado/(\d+)#', $uri, $matches)) {
         $id = (int) $matches[1];
     }
-    }
+}
 
-    // Obtener datos del postulante (delegado al controller)
-    $attendeeData = getIntegradoData($id ?? null);
+// Obtener datos del postulante + datos guardados (delegado al controller)
+$attendeeData = getIntegradoData($id ?? null);
 
-    // Procesar POST
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// Verificar si ya está cerrado (no se puede modificar)
+$estaCerrado = isset($attendeeData['cerrado']) && $attendeeData['cerrado'] == 1;
+$disabledAttr = $estaCerrado ? 'disabled' : '';
+
+// Variable para mensaje de confirmación
+$mensajeExito = null;
+
+// Procesar POST solo si no está cerrado
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
     // Preparar datos para guardar
     if (isset($_POST["parcial"])) {
         $_POST["cerrado"] = 0;
@@ -24,16 +32,16 @@
     $_POST["juez"]                         = $_SESSION["user"]["name"];
     $_POST["persona_empresa_organizacion"] = $attendeeData["persona_empresa_organizacion"];
     $_POST["nombre_anio_reporte"]          = $attendeeData["nombre_anio_reporte"];
-    $_POST["categoria"]                    = "Reporte Integrado
-";
+    $_POST["categoria"]                    = "Reporte Integrado";
 
     // Guardar en BD (delegado al controller)
-    procesarIntegrado($_POST);
+    $resultado = procesarIntegrado($_POST);
 
-    // Redireccionar
-    header("Location: " . BASE_URL);
-    exit;
+    // Si guardó correctamente, mostrar mensaje y redirigir
+    if ($resultado['success']) {
+        $mensajeExito = $resultado['tipo'];
     }
+}
 ?>
 
 <div class="form-container">
@@ -59,6 +67,9 @@
         </tbody>
     </table>
 
+    <!-- Mensajes informativos -->
+    <?php mostrarEstado($estaCerrado, $attendeeData); ?>
+
     <form action="" method="post" id="formIntegrado">
         <table class="table table-bordered align-middle">
             <thead class="table-dark">
@@ -80,12 +91,12 @@
                     </td>
                     <td class="text-center">0-3</td>
                     <td>
-                        <select name="descripcion_general" class="form-select puntaje" data-max="3" required>
+                        <select name="descripcion_general" class="form-select puntaje" <?php echo $disabledAttr; ?> data-max="3">
                             <option value="">Seleccione</option>
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
+                            <option value="0" <?php echo isSelected('descripcion_general', '0', $attendeeData); ?>>0</option>
+                            <option value="1" <?php echo isSelected('descripcion_general', '1', $attendeeData); ?>>1</option>
+                            <option value="2" <?php echo isSelected('descripcion_general', '2', $attendeeData); ?>>2</option>
+                            <option value="3" <?php echo isSelected('descripcion_general', '3', $attendeeData); ?>>3</option>
                         </select>
                     </td>
                 </tr>
@@ -101,12 +112,12 @@
                     </td>
                     <td class="text-center">0-3</td>
                     <td>
-                        <select name="gobierno_corporativo" class="form-select puntaje" data-max="3" required>
+                        <select name="gobierno_corporativo" class="form-select puntaje" <?php echo $disabledAttr; ?> data-max="3">
                             <option value="">Seleccione</option>
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
+                            <option value="0" <?php echo isSelected('gobierno_corporativo', '0', $attendeeData); ?>>0</option>
+                            <option value="1" <?php echo isSelected('gobierno_corporativo', '1', $attendeeData); ?>>1</option>
+                            <option value="2" <?php echo isSelected('gobierno_corporativo', '2', $attendeeData); ?>>2</option>
+                            <option value="3" <?php echo isSelected('gobierno_corporativo', '3', $attendeeData); ?>>3</option>
                         </select>
                     </td>
                 </tr>
@@ -122,12 +133,12 @@
                     </td>
                     <td class="text-center">0-3</td>
                     <td>
-                        <select name="modelo_negocio" class="form-select puntaje" data-max="3" required>
+                        <select name="modelo_negocio" class="form-select puntaje" <?php echo $disabledAttr; ?> data-max="3">
                             <option value="">Seleccione</option>
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
+                            <option value="0" <?php echo isSelected('modelo_negocio', '0', $attendeeData); ?>>0</option>
+                            <option value="1" <?php echo isSelected('modelo_negocio', '1', $attendeeData); ?>>1</option>
+                            <option value="2" <?php echo isSelected('modelo_negocio', '2', $attendeeData); ?>>2</option>
+                            <option value="3" <?php echo isSelected('modelo_negocio', '3', $attendeeData); ?>>3</option>
                         </select>
                     </td>
                 </tr>
@@ -143,12 +154,12 @@
                     </td>
                     <td class="text-center">0-3</td>
                     <td>
-                        <select name="riesgos_oportunidades" class="form-select puntaje" data-max="3" required>
+                        <select name="riesgos_oportunidades" class="form-select puntaje" <?php echo $disabledAttr; ?> data-max="3">
                             <option value="">Seleccione</option>
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
+                            <option value="0" <?php echo isSelected('riesgos_oportunidades', '0', $attendeeData); ?>>0</option>
+                            <option value="1" <?php echo isSelected('riesgos_oportunidades', '1', $attendeeData); ?>>1</option>
+                            <option value="2" <?php echo isSelected('riesgos_oportunidades', '2', $attendeeData); ?>>2</option>
+                            <option value="3" <?php echo isSelected('riesgos_oportunidades', '3', $attendeeData); ?>>3</option>
                         </select>
                     </td>
                 </tr>
@@ -164,12 +175,12 @@
                     </td>
                     <td class="text-center">0-3</td>
                     <td>
-                        <select name="estrategia_recursos" class="form-select puntaje" data-max="3" required>
+                        <select name="estrategia_recursos" class="form-select puntaje" <?php echo $disabledAttr; ?> data-max="3">
                             <option value="">Seleccione</option>
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
+                            <option value="0" <?php echo isSelected('estrategia_recursos', '0', $attendeeData); ?>>0</option>
+                            <option value="1" <?php echo isSelected('estrategia_recursos', '1', $attendeeData); ?>>1</option>
+                            <option value="2" <?php echo isSelected('estrategia_recursos', '2', $attendeeData); ?>>2</option>
+                            <option value="3" <?php echo isSelected('estrategia_recursos', '3', $attendeeData); ?>>3</option>
                         </select>
                     </td>
                 </tr>
@@ -185,12 +196,12 @@
                     </td>
                     <td class="text-center">0-3</td>
                     <td>
-                        <select name="desempeno" class="form-select puntaje" data-max="3" required>
+                        <select name="desempeno" class="form-select puntaje" <?php echo $disabledAttr; ?> data-max="3">
                             <option value="">Seleccione</option>
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
+                            <option value="0" <?php echo isSelected('desempeno', '0', $attendeeData); ?>>0</option>
+                            <option value="1" <?php echo isSelected('desempeno', '1', $attendeeData); ?>>1</option>
+                            <option value="2" <?php echo isSelected('desempeno', '2', $attendeeData); ?>>2</option>
+                            <option value="3" <?php echo isSelected('desempeno', '3', $attendeeData); ?>>3</option>
                         </select>
                     </td>
                 </tr>
@@ -206,12 +217,12 @@
                     </td>
                     <td class="text-center">0-3</td>
                     <td>
-                        <select name="perspectivas_futuras" class="form-select puntaje" data-max="3" required>
+                        <select name="perspectivas_futuras" class="form-select puntaje" <?php echo $disabledAttr; ?> data-max="3">
                             <option value="">Seleccione</option>
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
+                            <option value="0" <?php echo isSelected('perspectivas_futuras', '0', $attendeeData); ?>>0</option>
+                            <option value="1" <?php echo isSelected('perspectivas_futuras', '1', $attendeeData); ?>>1</option>
+                            <option value="2" <?php echo isSelected('perspectivas_futuras', '2', $attendeeData); ?>>2</option>
+                            <option value="3" <?php echo isSelected('perspectivas_futuras', '3', $attendeeData); ?>>3</option>
                         </select>
                     </td>
                 </tr>
@@ -227,12 +238,12 @@
                     </td>
                     <td class="text-center">0-3</td>
                     <td>
-                        <select name="bases_elaboracion" class="form-select puntaje" data-max="3" required>
+                        <select name="bases_elaboracion" class="form-select puntaje" <?php echo $disabledAttr; ?> data-max="3">
                             <option value="">Seleccione</option>
-                            <option value="0">0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
+                            <option value="0" <?php echo isSelected('bases_elaboracion', '0', $attendeeData); ?>>0</option>
+                            <option value="1" <?php echo isSelected('bases_elaboracion', '1', $attendeeData); ?>>1</option>
+                            <option value="2" <?php echo isSelected('bases_elaboracion', '2', $attendeeData); ?>>2</option>
+                            <option value="3" <?php echo isSelected('bases_elaboracion', '3', $attendeeData); ?>>3</option>
                         </select>
                     </td>
                 </tr>
@@ -242,7 +253,7 @@
                     <td><strong>PUNTAJE MÁXIMO: 24</strong></td>
                     <td></td>
                     <td>
-                        <input type="text" name="puntaje_total" id="puntajeTotal" class="form-control" readonly value="0">
+                        <input type="text" name="puntaje_total" id="puntajeTotal" class="form-control" readonly value="<?php echo htmlspecialchars($attendeeData['puntaje_total'] ?? '0') ?>">
                     </td>
                 </tr>
             </tbody>
@@ -251,27 +262,41 @@
         <!-- Comentarios -->
         <div class="mb-3">
             <label><strong>Comentarios</strong> (utilizar como excepción):</label>
-            <textarea name="comentarios" class="form-control" rows="3"></textarea>
+            <textarea name="comentarios" class="form-control" rows="3" <?php echo $disabledAttr; ?>></textarea>
         </div>
 
         <!-- Aceptación -->
         <div class="form-check mb-4">
-            <input type="checkbox" name="aceptacion_reglamento" class="form-check-input" id="aceptacionReglamento" required>
+            <input type="checkbox" name="aceptacion_reglamento" class="form-check-input" id="aceptacionReglamento" required <?php echo ((isset($attendeeData['cerrado']) && $attendeeData['cerrado'] == 1) || !empty($attendeeData['id'])) ? 'checked ' : ''; ?><?php echo $disabledAttr; ?>>
             <label for="aceptacionReglamento" class="form-check-label">
                 Manifiesto estar conforme con el Reglamento de Jurado y no poseer vínculos directos con la organización o personas concursantes, o competidores, que me impidan ser objetivo en la emisión de mi voto.
             </label>
         </div>
 
         <!-- Guardar parcial (hidden) -->
-        <input type="checkbox" name="parcial" hidden id="guardaParcial" value="1">
+        <input type="hidden" name="parcial" id="guardaParcial" value="0">
 
         <!-- Botones -->
         <div class="mb-3">
-            <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
-            <button type="submit" class="btn btn-success">Enviar</button>
-            <button type="button" class="btn btn-secondary" onclick="guardarParcial()">Guardar y continuar más tarde</button>
+            <?php if (! $estaCerrado): ?>
+                <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
+                <button type="submit" class="btn btn-success">Enviar</button>
+                <button type="submit" class="btn btn-secondary" onclick="guardarParcial()">Guardar y continuar más tarde</button>
+            <?php else: ?>
+                <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
+
+            <?php endif; ?>
         </div>
     </form>
+
+    <!-- Mensaje de confirmación -->
+    <?php if ($mensajeExito): ?>
+        <?php
+        $titulo = $mensajeExito === 'enviado' ? '¡Reporte enviado!' : 'Borrador guardado';
+        $icono  = $mensajeExito === 'enviado' ? 'success' : 'info';
+        showMessage($titulo, $icono);
+        ?>
+    <?php endif; ?>
 </div>
 
 <script>
@@ -293,9 +318,12 @@
         select.addEventListener('change', calcularTotal);
     });
 
+    // Calcular total al cargar la página con los valores ya precargados
+    calcularTotal();
+
     // Guardar parcial
     function guardarParcial() {
-        document.getElementById('guardaParcial').checked = true;
-        document.getElementById('formIntegrado').submit();
+        document.getElementById('guardaParcial').value = "1";
+        document.getElementById('formSostenibilidad').requestSubmit();
     }
 </script>

@@ -1,19 +1,23 @@
 <?php
+
 /**
  * Modelo Integrado - Gestiona la persistencia de evaluaciones de reporte integrado
  * 
  * @package SecondStagePHP
  * @subpackage Models
  */
-class Integrado {
+class Integrado
+{
     private $pdo;
 
-    public function __construct($pdo) {
+    public function __construct($pdo)
+    {
         $this->pdo = $pdo;
         $this->crearTablaSiNoExiste();
     }
 
-    private function crearTablaSiNoExiste() {
+    private function crearTablaSiNoExiste()
+    {
         $sql = "CREATE TABLE IF NOT EXISTS wp_second_stage_integrado (
             id INT AUTO_INCREMENT PRIMARY KEY,
             persona_empresa_organizacion VARCHAR(255),
@@ -39,24 +43,26 @@ class Integrado {
         $this->pdo->exec($sql);
     }
 
-    public function obtenerPorClave($persona, $reporte, $juez) {
+    public function obtenerPorClave($persona, $reporte, $juez)
+    {
         $sql = "SELECT * FROM wp_second_stage_integrado 
                 WHERE persona_empresa_organizacion = :persona 
                 AND nombre_anio_reporte = :reporte 
                 AND juez = :juez 
                 LIMIT 1";
-        
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(array(
             ':persona' => $persona,
             ':reporte' => $reporte,
             ':juez' => $juez
         ));
-        
+
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function guardar($datos) {
+    public function guardar($datos)
+    {
         $existente = $this->obtenerPorClave(
             $datos['persona_empresa_organizacion'],
             $datos['nombre_anio_reporte'],
@@ -70,7 +76,8 @@ class Integrado {
         }
     }
 
-    private function insertar($datos) {
+    private function insertar($datos)
+    {
         $sql = "INSERT INTO wp_second_stage_integrado (
             persona_empresa_organizacion, nombre_anio_reporte, juez, categoria,
             descripcion_general, gobierno_corporativo, modelo_negocio,
@@ -84,10 +91,11 @@ class Integrado {
         )";
 
         $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute($this->mapearDatos($datos));
+        return $stmt->execute($this->construirParametrosInsert($datos));
     }
 
-    private function actualizar($datos, $id) {
+    private function actualizar($datos, $id)
+    {
         $sql = "UPDATE wp_second_stage_integrado SET
             descripcion_general = :descripcion,
             gobierno_corporativo = :gobierno,
@@ -103,21 +111,25 @@ class Integrado {
             cerrado = :cerrado
             WHERE id = :id";
 
-        $datosMapeados = $this->mapearDatos($datos);
-        $datosMapeados[':id'] = $id;
-
+        $datosMapeados = $this->construirParametrosUpdate($datos, $id);
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($datosMapeados);
     }
 
-    private function mapearDatos($datos) {
+    private function construirParametrosInsert($datos)
+    {
         $campos = array(
-            'descripcion_general', 'gobierno_corporativo', 'modelo_negocio',
-            'riesgos_oportunidades', 'estrategia_recursos', 'desempeno',
-            'perspectivas_futuras', 'bases_elaboracion'
+            'descripcion_general',
+            'gobierno_corporativo',
+            'modelo_negocio',
+            'riesgos_oportunidades',
+            'estrategia_recursos',
+            'desempeno',
+            'perspectivas_futuras',
+            'bases_elaboracion'
         );
 
-        $mapeo = array(
+        $params = array(
             ':persona' => $datos['persona_empresa_organizacion'],
             ':reporte' => $datos['nombre_anio_reporte'],
             ':juez' => $datos['juez'],
@@ -127,13 +139,45 @@ class Integrado {
             ':cerrado' => $datos['parcial'] === '1' ? 0 : 1,
         );
 
-        $mapeo[':total'] = 0;
+        $params[':total'] = 0;
         foreach ($campos as $campo) {
             $valor = intval($datos[$campo] ?? 0);
-            $mapeo[':' . $campo] = $valor;
-            $mapeo[':total'] += $valor;
+            $prefijo = strpos($campo, '_') !== false ? substr($campo, 0, strpos($campo, '_')) : $campo;
+            $params[':' . $prefijo] = $valor;
+            $params[':total'] += $valor;
         }
 
-        return $mapeo;
+        return $params;
+    }
+
+    private function construirParametrosUpdate($datos, $id)
+    {
+        $campos = array(
+            'descripcion_general',
+            'gobierno_corporativo',
+            'modelo_negocio',
+            'riesgos_oportunidades',
+            'estrategia_recursos',
+            'desempeno',
+            'perspectivas_futuras',
+            'bases_elaboracion'
+        );
+
+        $params = array(
+            ':comentarios' => $datos['comentarios'] ?? '',
+            ':parcial' => isset($datos['parcial']) && $datos['parcial'] === '1' ? 1 : 0,
+            ':cerrado' => isset($datos['parcial']) && $datos['parcial'] === '1' ? 0 : 1,
+            ':id' => $id,
+        );
+
+        $params[':total'] = 0;
+        foreach ($campos as $campo) {
+            $valor = intval($datos[$campo] ?? 0);
+            $prefijo = strpos($campo, '_') !== false ? substr($campo, 0, strpos($campo, '_')) : $campo;
+            $params[':' . $prefijo] = $valor;
+            $params[':total'] += $valor;
+        }
+
+        return $params;
     }
 }
