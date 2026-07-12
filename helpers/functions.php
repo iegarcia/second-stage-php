@@ -36,3 +36,59 @@ function showMessage($text, $icon, $redirectUrl = BASE_URL, $delayMs = 1500)
         });
     </script>";
 }
+
+/**
+ * Muestra mensaje informativo sobre el estado del formulario/reporte
+ * 
+ * @param bool $estaCerrado True si el formulario está cerrado
+ * @param array|null $datosGuardados Array con datos guardados (debe tener 'id' y 'modificado_el')
+ * @return void
+ */
+function mostrarEstado($estaCerrado, $datosGuardados)
+{
+    if ($estaCerrado) {
+        $fecha = date('d/m/Y H:i', strtotime($datosGuardados['modificado_el'] ?? 'now'));
+        echo '<div class="alert alert-warning mt-3">';
+        echo '<strong> Evaluación ya enviada</strong><br>';
+        echo 'Esta evaluación fue cerrada el <strong>' . $fecha . '</strong> y ya no puede ser modificada.';
+        echo '</div>';
+    } elseif (!empty($datosGuardados['id'])) {
+        $fecha = date('d/m/Y H:i', strtotime($datosGuardados['modificado_el'] ?? 'now'));
+        echo '<div class="alert alert-info mt-3">';
+        echo '<strong> Hay datos guardados previamente.</strong> Los campos se han pre-llenado con la información guardada el <strong>' . $fecha . '</strong>';
+        echo '</div>';
+    }
+}
+
+/**
+ * Marca una opción como seleccionada cuando el valor coincide con los datos guardados.
+ *
+ * @param string $field Nombre del campo
+ * @param string|int $value Valor esperado de la opción
+ * @param array $data Datos guardados
+ * @return string
+ */
+function isSelected($field, $value, $data)
+{
+    return (($data[$field] ?? '') == $value) ? 'selected' : '';
+}
+
+/**
+ * Procesa y guarda una evaluación usando el modelo correspondiente.
+ *
+ * @param object $modelo Instancia del modelo con método guardar()
+ * @param array $formData Datos del formulario
+ * @return array
+ */
+function procesarEvaluacion($modelo, $formData)
+{
+    $resultado = $modelo->guardar($formData);
+
+    $esBorrador = isset($formData['parcial']) && $formData['parcial'] == '1';
+    $tipo = $esBorrador ? 'borrador' : 'enviado';
+
+    return [
+        'success' => $resultado,
+        'tipo' => $tipo,
+    ];
+}
