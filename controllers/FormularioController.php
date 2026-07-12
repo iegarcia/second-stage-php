@@ -12,6 +12,7 @@
 require_once __DIR__ . '/../services/db.php';
 require_once __DIR__ . '/ApiController.php';
 require_once __DIR__ . '/../models/Formulario.php';
+require_once __DIR__ . '/../helpers/functions.php';
 
 // Inicializar sesión con datos de la API si no existen
 // Esto evita tener que consultar la API en cada request
@@ -140,17 +141,5 @@ function getDatosGuardados($persona, $iniciativa, $juez)
 function procesarFormulario($formData)
 {
     $modelo = getFormularioModel();
-    $resultado = $modelo->guardar($formData);
-
-    // Determinar tipo de guardado para mostrar mensaje adecuado
-    // parcial=1 → borrador (puede seguir editando)
-    // parcial=0 → final (cerrado, no se puede modificar)
-    $esBorrador = isset($formData['parcial']) && $formData['parcial'] == '1';
-    $tipo = $esBorrador ? 'Datos guardados para mas tarde' : 'Evaluación cerrada';
-
-    // Retornar estado para que la vista maneje el mensaje y redirección
-    return array(
-        'success' => $resultado,
-        'tipo' => $tipo
-    );
+    return procesarEvaluacion($modelo, $formData);
 }

@@ -82,16 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
             </tbody>
         </table>
 
-        <?php if ($estaCerrado): ?>
-            <div class="alert alert-warning mt-3">
-                <strong>Evaluación cerrada</strong><br>
-                Este formulario fue cerrado el <?= date('d/m/Y H:i', strtotime($datosGuardados['modificado_el'])) ?> y ya no puede ser modificado.
-            </div>
-        <?php elseif ($datosGuardados): ?>
-            <div class="alert alert-info mt-3">
-                <strong>Hay datos guardados previamente.</strong> Los campos se han pre-llenado con la información guardada el <?= date('d/m/Y H:i', strtotime($datosGuardados['modificado_el'])) ?>
-            </div>
-        <?php endif; ?>
+        <!-- Mensajes informativos -->
+        <?php mostrarEstado($estaCerrado, $datosGuardados); ?>
         </tbody>
         </table>
 
