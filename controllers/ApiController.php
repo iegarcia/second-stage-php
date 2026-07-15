@@ -10,14 +10,14 @@ function getData()
     $_SESSION["attendees"]              = $data;
     $_SESSION["inscriptions"]           = getInscriptions();
     $_SESSION["second_forms"]           = getSecondForms();
-    $_SESSION["integrated_reports"]     = getReportsData("3491");
-    $_SESSION["sustainability_reports"] = getReportsData("3458");
+    $_SESSION["integrated_reports"]     = getReportsData(REPORTE_INTEGRADO);
+    $_SESSION["sustainability_reports"] = getReportsData(REPORTE_SOSTENIBILIDAD);
     //  $_SESSION["innovation_reports"]  = getReportsData("2764"); // Revisar si la funcion aplica para este formulario
 }
 
 function getSecondForms()
 {
-    $excludedForms = ["2768", "3491", "3458", "2764"];
+    $excludedForms = [FORM_INSCRIPCIONES, REPORTE_INTEGRADO, REPORTE_SOSTENIBILIDAD, REPORTE_INNOVACION];
     $data          = $_SESSION["attendees"];
 
     $filtered = array_filter($data, function ($item) use ($excludedForms) {
@@ -40,7 +40,7 @@ function filterByForm($id)
 
 function getInscriptions()
 {
-    $inscriptions        = filterByForm("2768");
+    $inscriptions        = filterByForm(FORM_INSCRIPCIONES);
     $cleanedInscriptions = [];
 
     foreach ($inscriptions as $key => $value) {

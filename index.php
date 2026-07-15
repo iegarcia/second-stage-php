@@ -5,6 +5,13 @@ session_start();
 define('BASE_URL', '/second-stage-php/');
 define('BASE_PATH', __DIR__ . '/');
 
+// Incluir constantes de la aplicación
+require_once __DIR__ . '/config/constants.php';
+
+// Incluir helpers de autenticación y roles
+require_once __DIR__ . '/components/ProtectedRoutes.php';
+require_once __DIR__ . '/components/AuthHelper.php';
+
 // Incluir archivos de componentes básicos (partials)
 include_once __DIR__ . "/partials/pageStart.php";
 
@@ -41,6 +48,14 @@ if (isset($reportsRoutes[$page])) {
 $real = realpath($pageFile);
 
 if ($real && $pagesDir && strpos($real, $pagesDir) === 0 && is_file($real)) {
+    // Páginas públicas (no requieren login)
+    $publicPages = ['login'];
+
+    // Si la página no es pública, verificar autenticación
+    if (!in_array($page, $publicPages)) {
+        requireAuth();
+    }
+
     include $real;
 } else {
     // include __DIR__ . '/Page404.php'; // Página de error si no existe
