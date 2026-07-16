@@ -1,11 +1,20 @@
 <?php
 require_once __DIR__ . '/../controllers/HomeController.php';
-// include_once __DIR__ . '/../components/ExportButton.php';
 include_once __DIR__ . '/../services/db.php';
-// include_once __DIR__ . '/../services/api.php';
-// include_once __DIR__ . '/../assets/js/functions.js';
-$attendees = $_SESSION["inscriptions"];
-// var_dump($_SERVER);
+
+$attendees = getDataByCategory();
+
+// Obtener categorías únicas
+$categorias = array_unique(array_column($attendees, 'category'));
+sort($categorias);
+
+// Filtrar por categoría si viene el parámetro
+$categoriaFiltro = isset($_GET['categoria']) ? $_GET['categoria'] : '';
+if (!empty($categoriaFiltro)) {
+    $attendees = array_filter($attendees, function($a) use ($categoriaFiltro) {
+        return $a['category'] === $categoriaFiltro;
+    });
+}
 ?>
 
 <div class="container">
@@ -46,29 +55,32 @@ $attendees = $_SESSION["inscriptions"];
             <tbody>
                 <?php foreach ($attendees as $value): ?>
                     <tr>
-
                         <td>
                             <a href="<?php echo BASE_URL ?>detalle/<?php echo $value["id"]; ?>"><?php echo $value['name']; ?></a>
                         </td>
                         <td><?php echo $value['initiative']; ?></td>
                         <td><?php echo $value['company']; ?></td>
                         <td><?php echo $value['category']; ?></td>
+                        <td class="text-center">
+                            <?php if (esAptoEvaluacion($value)): ?>
+                                <span>✔</span>
+                            <?php else: ?>
+                                <span>❌</span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="text-center">
+                            <?php
+                            $estado = obtenerEstadoEvaluacion($value);
+                            if ($estado === 'Evaluado'): ?>
+                                <strong><span class="text-danger">Cerrada</span></strong>
+                            <?php elseif ($estado === 'En proceso'): ?>
+                                <strong><span class="text-warning">En proceso</span></strong>
+                            <?php else: ?>
+                                <strong><span class="text-success">Abierta</span></strong>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
-                <!-- <td>
-                        <a class="text-danger" href="/item/entry_id">
-                            nombre
-                        </a>
-                    </td> -->
-                <!-- <td>shortText(d.initiative)</td>
-                    <td>shortText(d.business)</td>
-                    <td>shortText(d.category)</td>
-                    <td class="text-center">isAvailable(d.email + d.category)</td> -->
-                <!-- <td class="text-center bg-info text-light">
-                        <strong>En proceso</strong>
-                    </td> -->
-                </tr>
-                <!-- Repetir el bloque <tr> por cada inscripción -->
             </tbody>
         </table>
     </div>
