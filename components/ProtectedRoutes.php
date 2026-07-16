@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ProtectedRoutes - Protección de rutas autenticadas
  * 
@@ -23,7 +24,7 @@ function isLoggedIn()
 function requireAuth()
 {
     if (!isLoggedIn()) {
-        header("Location: " . BASE_URL . "?route=signin");
+        header("Location: " . BASE_URL . "login");
         exit();
     }
 }
