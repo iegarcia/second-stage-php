@@ -32,7 +32,6 @@ if (preg_match('/^([a-zA-Z0-9_-]+)\/(\d+)$/', $page, $matches)) {
 $routes = [
     'sostenibilidad' => 'reports/ReporteSostenibilidad',
     'integrado'      => 'reports/ReporteIntegrado',
-    'innovacion'     => 'reports/ReporteInnovacion',
     'login'          => 'auth/Login',
     'cambiar-clave' => 'auth/ChangePassword',
     'logout'         => 'auth/Logout',
