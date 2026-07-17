@@ -2,7 +2,14 @@
 require_once __DIR__ . '/../controllers/HomeController.php';
 include_once __DIR__ . '/../services/db.php';
 
-$attendees = getDataByCategory();
+// Verificar si hay error en la API
+$apiError = !isset($_SESSION['attendees']) || empty($_SESSION['attendees']);
+
+if (!$apiError) {
+    $attendees = getDataByCategory();
+} else {
+    $attendees = [];
+}
 
 // Obtener categorías únicas
 $categorias = array_unique(array_column($attendees, 'category'));
@@ -26,7 +33,7 @@ if (!empty($categoriaFiltro)) {
         <br />
     </div>
 
-    <!-- Condicional para verificar si inscriptions está vacío -->
+    <!-- Spinner mientras se obtienen datos (no se usa actualmente, se carga sincrónicamente) -->
     <!-- <div class="d-flex text-light spinner-container mt-4">
         <div class="spinner-border mt-4 spinner-size" role="status">
             <span class="visually-hidden">Loading...</span>
@@ -85,10 +92,13 @@ if (!empty($categoriaFiltro)) {
         </table>
     </div>
 
-    <!-- Condicional para mostrar alerta de error -->
-    <!-- <div class="alert alert-danger" role="alert">
-        Ocurrió un error al obtener los registros, refresque la pagina e intente nuevamente.
-    </div> -->
+    <!-- Alerta de error si la API no devolvió datos -->
+    <?php if ($apiError): ?>
+        <div class="alert alert-danger" role="alert">
+            <strong>Error:</strong> No se pudieron obtener los datos del servidor. 
+            Por favor, intente nuevamente en unos minutos. Si el problema persiste, contacte al administrador.
+        </div>
+    <?php endif; ?>
 
     <?php if (isset($_GET['mensaje'])): ?>
         <script type="module">

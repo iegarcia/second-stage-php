@@ -1,30 +1,130 @@
 <?php
 
 require_once "ApiController.php";
+require_once "DetalleController.php";
 require_once "./models/Usuario.php";
 
-if (!isset($_SESSION['attendees'])) {
+if (! isset($_SESSION['attendees'])) {
     // Si no están en la sesión, obtenerlos desde la API
     getData();
 }
 
-// Guardar solo los datos del usuario en sesión
-$_SESSION["user"] = [
-    "name" => "Administrador",
-    "email" => "premiosostenibilidad.britcham@gmail.com",
-    "password" => "123456",
-    "role" => 0,
-    "categories" => []
-];
+/**
+ * Verifica si un inscripto está apto para evaluación
+ * (tiene formulario de segunda instancia disponible)
+ *
+ * @param array $inscripcion Datos del inscripto (con email y category)
+ * @return bool true si está apto, false si espera segunda instancia
+ */
+function esAptoEvaluacion($inscripcion)
+{
+    // Si es reporte, buscar en integrated_reports o sustainability_reports
+    if (isReport($inscripcion)) {
+        $secondForm = searchReportsData($inscripcion);
+        return $secondForm !== false && $secondForm !== null;
+    } else {
+        // Si es primera instancia, buscar en second_forms
+        $secondForm = searchSecondForm($inscripcion);
+        return $secondForm !== false && $secondForm !== null;
+    }
+}
+
+/**
+ * Obtiene el estado de evaluación de un inscripto
+ * Busca en la BD si existe evaluación guardada para este inscripto + juez
+ *
+ * @param array $inscripcion Datos del inscripto
+ * @return string 'Nuevo', 'En proceso', o 'Evaluado'
+ */
+function obtenerEstadoEvaluacion($inscripcion)
+{
+    global $pdo;
+
+    $persona    = $inscripcion['name'] . ' - ' . $inscripcion['company'];
+    $iniciativa = $inscripcion['initiative'];
+    $juez       = $_SESSION['user']['name'] ?? '';
+
+    // Determinar qué tabla buscar según la categoría
+    $categoria = $inscripcion['category'] ?? '';
+    $tabla     = null;
+
+    if (strpos($categoria, 'Reporte Integrado') !== false) {
+        $tabla        = 'wp_second_stage_integrado';
+        $campo_nombre = 'nombre_anio_reporte';
+    } elseif (strpos($categoria, 'Sostenibilidad') !== false) {
+        $tabla        = 'wp_second_stage_sostenibilidad';
+        $campo_nombre = 'nombre_anio_reporte';
+    } elseif (strpos($categoria, 'Innovación') !== false || strpos($categoria, 'Innovacion') !== false) {
+        $tabla        = 'wp_second_stage_innovacion';
+        $campo_nombre = 'nombre_anio_reporte';
+    } else {
+        // Primera instancia
+        $tabla        = 'wp_second_stage_formulario';
+        $campo_nombre = 'iniciativa';
+    }
+
+    if (! $tabla) {
+        return 'Nuevo';
+    }
+
+    // Buscar evaluación en BD
+    $sql = "SELECT parcial, cerrado FROM $tabla
+            WHERE persona_empresa_organizacion = :persona
+            AND $campo_nombre = :iniciativa
+            AND juez = :juez
+            LIMIT 1";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        ':persona'    => $persona,
+        ':iniciativa' => $iniciativa,
+        ':juez'       => $juez,
+    ]);
+
+    $evaluacion = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (! $evaluacion) {
+        return 'Nuevo';
+    }
+
+    if ($evaluacion['cerrado'] == 1) {
+        return 'Evaluado';
+    }
+
+    if ($evaluacion['parcial'] == 1) {
+        return 'En proceso';
+    }
+
+    return 'Nuevo';
+}
 
 function getDataByCategory()
 {
-    $data           = $_SESSION['inscriptions'];
-    $userCategories = $_SESSION["user"]->getCategories();
+    $data = $_SESSION['inscriptions'];
+    $userCategories = $_SESSION["user"]["categories"] ?? [];
+    $userRole = $_SESSION["user"]["role"] ?? ROLE_JUEZ;
 
-    $reportsByCategory = array_filter($data, function ($a) use ($userCategories) {
+    // Si es administrador, muestra todo
+    if ($userRole === ROLE_ADMIN) {
+        return $data;
+    }
+
+    // Si es auditor, muestra todo pero solo evaluaciones cerradas
+    if ($userRole === ROLE_AUDITOR) {
+        return array_filter($data, function ($inscripcion) {
+            return obtenerEstadoEvaluacion($inscripcion) === ESTADO_EVALUADO;
+        });
+    }
+
+    // Si es juez sin categorías asignadas, no muestra nada
+    if (empty($userCategories)) {
+        return [];
+    }
+
+    // Filtrar por categorías del juez
+    $filteredData = array_filter($data, function ($a) use ($userCategories) {
         return in_array($a['category'], $userCategories);
     });
 
-    return $reportsByCategory;
+    return $filteredData;
 }
