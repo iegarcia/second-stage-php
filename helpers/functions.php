@@ -21,7 +21,8 @@ function showMessage($text, $icon, $redirectUrl = BASE_URL, $delayMs = 1500)
     $redirectScript = '';
     if ($redirectUrl) {
         $redirectUrl = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
-        $redirectScript = "setTimeout(function() { window.location.href = '{$redirectUrl}'; }, {$delayMs});";
+        // Sin redirección adicional - SweetAlert ya tiene timer; redirigir inmediatamente al cerrar
+        $redirectScript = "window.location.href = '{$redirectUrl}';";
     }
 
     echo "<script>
@@ -30,9 +31,10 @@ function showMessage($text, $icon, $redirectUrl = BASE_URL, $delayMs = 1500)
             icon: '{$icon}',
             showConfirmButton: false,
             timer: {$delayMs},
-            timerProgressBar: true
-        }).then(() => {
-            {$redirectScript}
+            timerProgressBar: true,
+            willClose: () => {
+                {$redirectScript}
+            }
         });
     </script>";
 }
