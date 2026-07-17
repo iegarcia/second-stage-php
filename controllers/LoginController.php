@@ -31,7 +31,7 @@ function procesarLogin($postData = [])
         if ($usuario['primer_login'] === 1) {
             return [
                 'success' => true,
-                'redirect' => BASE_URL . 'cambiar-password',
+                'redirect' => BASE_URL . 'cambiar-clave',
                 'message' => '',
             ];
         }

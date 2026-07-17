@@ -34,11 +34,24 @@ $routes = [
     'integrado'      => 'reports/ReporteIntegrado',
     'innovacion'     => 'reports/ReporteInnovacion',
     'login'          => 'auth/Login',
-    'cambiar-password' => 'auth/ChangePassword',
+    'cambiar-clave' => 'auth/ChangePassword',
+    'logout'         => 'auth/Logout',
 ];
 
 // Ruta al archivo correspondiente (resuelta con realpath para evitar LFI)
 $pagesDir = realpath(__DIR__ . '/pages');
+
+// Si es logout, cargar la vista (la vista misma destruye sesión y redirige)
+if ($page === 'logout') {
+    $pageFile = __DIR__ . "/pages/auth/Logout.php";
+    $real = realpath($pageFile);
+    if ($real && $pagesDir && strpos($real, $pagesDir) === 0 && is_file($real)) {
+        include_once __DIR__ . "/partials/pageStart.php";
+        include $real;
+        include_once __DIR__ . "/partials/pageEnd.php";
+    }
+    exit;
+}
 
 // // Verificar si es una ruta mapeada
 if (isset($routes[$page])) {
@@ -51,7 +64,7 @@ $real = realpath($pageFile);
 
 if ($real && $pagesDir && strpos($real, $pagesDir) === 0 && is_file($real)) {
     // Páginas públicas (no requieren login)
-    $publicPages = ['login'];
+    $publicPages = ['login', 'logout'];
 
     // Si la página no es pública, verificar autenticación
     if (!in_array($page, $publicPages)) {
