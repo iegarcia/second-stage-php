@@ -3,16 +3,33 @@
 function getData()
 {
     $url      = "https://premiosostenibilidad.com.ar/wp-json/mo/v1";
-    $response = file_get_contents($url . "/enrolled");
+    $response = @file_get_contents($url . "/enrolled");
+
+    if ($response === false) {
+        return;
+    }
 
     $data = json_decode($response);
 
+    if ($data === null) {
+        return;
+    }
+
+    $newCount = count($data);
+    $cachedCount = isset($_SESSION["attendees_count"]) ? $_SESSION["attendees_count"] : null;
+
+    // Si el count no cambió y hay datos cacheados, no actualizar
+    if ($cachedCount !== null && $cachedCount === $newCount && isset($_SESSION["attendees"])) {
+        return;
+    }
+
+    // Actualizar con nuevos datos
     $_SESSION["attendees"]              = $data;
+    $_SESSION["attendees_count"]        = $newCount;
     $_SESSION["inscriptions"]           = getInscriptions();
     $_SESSION["second_forms"]           = getSecondForms();
     $_SESSION["integrated_reports"]     = getReportsData(REPORTE_INTEGRADO);
     $_SESSION["sustainability_reports"] = getReportsData(REPORTE_SOSTENIBILIDAD);
-    //  $_SESSION["innovation_reports"]  = getReportsData("2764"); // Revisar si la funcion aplica para este formulario
 }
 
 function getSecondForms()
