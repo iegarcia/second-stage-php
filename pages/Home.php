@@ -3,24 +3,12 @@ require_once __DIR__ . '/../controllers/HomeController.php';
 include_once __DIR__ . '/../services/db.php';
 
 // Verificar si hay error en la API
-$apiError = !isset($_SESSION['attendees']) || empty($_SESSION['attendees']);
+$apiError = ! isset($_SESSION['attendees']) || empty($_SESSION['attendees']);
 
-if (!$apiError) {
+if (! $apiError) {
     $attendees = getDataByCategory();
 } else {
     $attendees = [];
-}
-
-// Obtener categorías únicas
-$categorias = array_unique(array_column($attendees, 'category'));
-sort($categorias);
-
-// Filtrar por categoría si viene el parámetro
-$categoriaFiltro = isset($_GET['categoria']) ? $_GET['categoria'] : '';
-if (!empty($categoriaFiltro)) {
-    $attendees = array_filter($attendees, function($a) use ($categoriaFiltro) {
-        return $a['category'] === $categoriaFiltro;
-    });
 }
 ?>
 
@@ -61,13 +49,29 @@ if (!empty($categoriaFiltro)) {
             </thead>
             <tbody>
                 <?php foreach ($attendees as $value): ?>
+                    <?php
+                    $estado = obtenerEstadoEvaluacion($value);
+
+                    if ($estado === 'Evaluado') {
+                        $estadoClase = 'bg-danger';
+                        $estadoTexto = 'Cerrada';
+                    } elseif ($estado === 'En proceso') {
+                        $estadoClase = 'bg-warning';
+                        $estadoTexto = 'En proceso';
+                    } else {
+                        $estadoClase = 'bg-success';
+                        $estadoTexto = 'Abierta';
+                    }
+                    ?>
                     <tr>
                         <td>
-                            <a href="<?php echo BASE_URL ?>detalle/<?php echo $value["id"]; ?>"><?php echo $value['name']; ?></a>
+                            <a href="<?php echo htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8'); ?>detalle/<?php echo (int) $value['id']; ?>">
+                                <?php echo htmlspecialchars($value['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                            </a>
                         </td>
-                        <td><?php echo $value['initiative']; ?></td>
-                        <td><?php echo $value['company']; ?></td>
-                        <td><?php echo $value['category']; ?></td>
+                        <td><?php echo htmlspecialchars($value['initiative'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo htmlspecialchars($value['company'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo htmlspecialchars($value['category'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td class="text-center">
                             <?php if (esAptoEvaluacion($value)): ?>
                                 <span>✔</span>
@@ -75,16 +79,8 @@ if (!empty($categoriaFiltro)) {
                                 <span>❌</span>
                             <?php endif; ?>
                         </td>
-                        <td class="text-center">
-                            <?php
-                            $estado = obtenerEstadoEvaluacion($value);
-                            if ($estado === 'Evaluado'): ?>
-                                <strong><span class="text-danger">Cerrada</span></strong>
-                            <?php elseif ($estado === 'En proceso'): ?>
-                                <strong><span class="text-warning">En proceso</span></strong>
-                            <?php else: ?>
-                                <strong><span class="text-success">Abierta</span></strong>
-                            <?php endif; ?>
+                        <td class="<?php echo htmlspecialchars($estadoClase, ENT_QUOTES, 'UTF-8'); ?>">
+                            <strong><span class="text-light"><?php echo htmlspecialchars($estadoTexto, ENT_QUOTES, 'UTF-8'); ?></span></strong>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -95,7 +91,7 @@ if (!empty($categoriaFiltro)) {
     <!-- Alerta de error si la API no devolvió datos -->
     <?php if ($apiError): ?>
         <div class="alert alert-danger" role="alert">
-            <strong>Error:</strong> No se pudieron obtener los datos del servidor. 
+            <strong>Error:</strong> No se pudieron obtener los datos del servidor.
             Por favor, intente nuevamente en unos minutos. Si el problema persiste, contacte al administrador.
         </div>
     <?php endif; ?>
