@@ -12,13 +12,27 @@ require_once __DIR__ . '/config/constants.php';
 require_once __DIR__ . '/components/ProtectedRoutes.php';
 require_once __DIR__ . '/components/AuthHelper.php';
 
-// Incluir archivos de componentes básicos (partials)
-include_once __DIR__ . "/partials/pageStart.php";
-
-$page = $_GET['page'] ?? 'home'; // Por defecto, carga 'home'
+// Obtener página
+$page = $_GET['page'] ?? 'home';
 
 $page = rtrim($page, '/');
 $page = preg_replace('/[^a-zA-Z0-9\/_-]/', '', $page);
+
+// Si es exportar-ranking, ejecutar y devolver PDF (sin partials, antes de output)
+if ($page === 'exportar-ranking') {
+    require_once __DIR__ . '/controllers/ExportController.php';
+    exportarRankingPDF();
+    exit;
+}
+
+// Si es logout, manejar también antes de output
+if ($page === 'logout') {
+    include_once __DIR__ . "/pages/auth/Logout.php";
+    exit;
+}
+
+// Incluir archivos de componentes básicos (partials)
+include_once __DIR__ . "/partials/pageStart.php";
 
 $id = null;
 // Soportar rutas del tipo 'page/ID' (ej: detalle/809, formulario/809)
@@ -42,18 +56,6 @@ $routes = [
 
 // Ruta al archivo correspondiente (resuelta con realpath para evitar LFI)
 $pagesDir = realpath(__DIR__ . '/pages');
-
-// Si es logout, cargar la vista (la vista misma destruye sesión y redirige)
-if ($page === 'logout') {
-    $pageFile = __DIR__ . "/pages/auth/Logout.php";
-    $real = realpath($pageFile);
-    if ($real && $pagesDir && strpos($real, $pagesDir) === 0 && is_file($real)) {
-        include_once __DIR__ . "/partials/pageStart.php";
-        include $real;
-        include_once __DIR__ . "/partials/pageEnd.php";
-    }
-    exit;
-}
 
 // // Verificar si es una ruta mapeada
 if (isset($routes[$page])) {
