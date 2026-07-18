@@ -20,7 +20,7 @@ $datosGuardados = getDatosGuardados(
 
 // Verificar si ya está cerrado (no se puede modificar)
 $estaCerrado = $datosGuardados && $datosGuardados['cerrado'] == 1;
-$disabledAttr = $estaCerrado ? 'disabled' : '';
+$disabledAttr = (puedeEditar() && ! $estaCerrado) ? '' : 'disabled';
 
 // Variable para mensaje de confirmación
 $mensajeExito = null;
@@ -106,22 +106,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
                             Herramientas de medición de impacto | Enfoque de largo plazo | Resultados 2021 a la fecha
                         </p>
                     </td>
-                    <td><input type="number" name="puntaje_iniciativa_general" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_iniciativa_general'] ?? '' ?>" <?= $disabledAttr ?>></td>
+                    <td><input type="number" name="puntaje_iniciativa_general" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_iniciativa_general'] ?? '0' ?>" <?= $disabledAttr ?>></td>
                 </tr>
 
                 <tr>
                     <td><strong>Dimensión Gestión Ambiental</strong> (máx. 25 puntos)</td>
-                    <td><input type="number" name="puntaje_gestion_ambiental" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_ambiental'] ?? '' ?>" <?= $disabledAttr ?>></td>
+                    <td><input type="number" name="puntaje_gestion_ambiental" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_ambiental'] ?? '0' ?>" <?= $disabledAttr ?>></td>
                 </tr>
 
                 <tr>
                     <td><strong>Dimensión Gestión Social</strong> (máx. 25 puntos)</td>
-                    <td><input type="number" name="puntaje_gestion_social" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_social'] ?? '' ?>" <?= $disabledAttr ?>></td>
+                    <td><input type="number" name="puntaje_gestion_social" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_social'] ?? '0' ?>" <?= $disabledAttr ?>></td>
                 </tr>
 
                 <tr>
                     <td><strong>Dimensión Gestión Económica</strong> (máx. 25 puntos)</td>
-                    <td><input type="number" name="puntaje_gestion_economica" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_economica'] ?? '' ?>" <?= $disabledAttr ?>></td>
+                    <td><input type="number" name="puntaje_gestion_economica" class="form-control light-emphasis" min="0" max="25" value="<?= $datosGuardados['puntaje_gestion_economica'] ?? '0' ?>" <?= $disabledAttr ?>></td>
                 </tr>
 
                 <tr>
@@ -189,10 +189,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
         <input type="hidden" name="parcial" id="guardaParcial" value="0">
 
         <div class="mb-3">
-            <?php if (!$estaCerrado): ?>
+            <?php if (puedeEditar() && ! $estaCerrado): ?>
                 <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
                 <button type="submit" class="btn btn-success">Enviar</button>
-                <button type="button" class="btn btn-secondary" onclick="habilitarBorrador(event)">Guardar y continuar más tarde</button>
+                <button type="submit" class="btn btn-secondary" onclick="guardarParcial()">Guardar y continuar más tarde</button>
             <?php else: ?>
                 <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
             <?php endif; ?>
@@ -225,14 +225,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
             // Calcular total inicial si hay datos guardados
             calcularTotal();
 
-            const habilitarBorrador = (e) => {
-                document.getElementById("guardaParcial").value = "1";
-                e.target.form.submit();
+            function guardarParcial() {
+                document.getElementById('guardaParcial').value = "1";
+                document.getElementById('formSostenibilidad').requestSubmit();
             }
         </script>
 
         <?php if ($mensajeExito): ?>
-            <?php showMessage(addslashes($mensajeExito), 'success'); ?>
+            <?php
+            $titulo = $mensajeExito === 'enviado' ? '¡Evaluación cerrada!' : 'Borrador guardado';
+            $icono  = $mensajeExito === 'enviado' ? 'success' : 'info';
+            showMessage($titulo, $icono);
+            ?>
         <?php endif; ?>
 
     </form>

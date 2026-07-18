@@ -16,7 +16,7 @@ $attendeeData = getIntegradoData($id ?? null);
 
 // Verificar si ya está cerrado (no se puede modificar)
 $estaCerrado = isset($attendeeData['cerrado']) && $attendeeData['cerrado'] == 1;
-$disabledAttr = $estaCerrado ? 'disabled' : '';
+$disabledAttr = (puedeEditar() && ! $estaCerrado) ? '' : 'disabled';
 
 // Variable para mensaje de confirmación
 $mensajeExito = null;
@@ -278,13 +278,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
 
         <!-- Botones -->
         <div class="mb-3">
-            <?php if (! $estaCerrado): ?>
+            <?php if (puedeEditar() && ! $estaCerrado): ?>
                 <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
                 <button type="submit" class="btn btn-success">Enviar</button>
                 <button type="submit" class="btn btn-secondary" onclick="guardarParcial()">Guardar y continuar más tarde</button>
             <?php else: ?>
                 <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
-
             <?php endif; ?>
         </div>
     </form>
@@ -292,7 +291,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
     <!-- Mensaje de confirmación -->
     <?php if ($mensajeExito): ?>
         <?php
-        $titulo = $mensajeExito === 'enviado' ? '¡Reporte enviado!' : 'Borrador guardado';
+        $titulo = $mensajeExito === 'enviado' ? '¡Evaluación cerrada!' : 'Borrador guardado';
         $icono  = $mensajeExito === 'enviado' ? 'success' : 'info';
         showMessage($titulo, $icono);
         ?>
