@@ -35,6 +35,9 @@ $routes = [
     'login'          => 'auth/Login',
     'cambiar-clave' => 'auth/ChangePassword',
     'logout'         => 'auth/Logout',
+    'panel'          => 'admin/Panel',
+    'registro-jueces-auditores' => 'admin/RegistroJuecesAuditores',
+    'ranking'        => 'admin/RankingCategorias',
 ];
 
 // Ruta al archivo correspondiente (resuelta con realpath para evitar LFI)

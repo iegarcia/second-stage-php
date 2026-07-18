@@ -20,11 +20,15 @@ $currentUser = $_SESSION['user'] ?? null;
                                 Bienvenido <?php echo htmlspecialchars($currentUser['name']); ?>
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="basic-nav-dropdown">
-                                <li><a class="dropdown-item" href="#">Panel de control</a></li>
+                                <li>
+                                    <a class="dropdown-item" href="<?php echo BASE_URL; ?>panel">Panel de control</a>
+                                </li>
                                 <li>
                                     <hr class="dropdown-divider">
                                 </li>
-                                <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>logout">Salir</a></li>
+                                <li>
+                                    <a class="dropdown-item" href="<?php echo BASE_URL; ?>logout">Salir</a>
+                                </li>
                             </ul>
                         </li>
                     <?php else: ?>
