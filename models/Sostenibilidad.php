@@ -12,47 +12,6 @@ class Sostenibilidad
     public function __construct($pdo)
     {
         $this->pdo = $pdo;
-        $this->crearTablaSiNoExiste();
-    }
-
-    private function crearTablaSiNoExiste()
-    {
-        $sql = "CREATE TABLE IF NOT EXISTS wp_second_stage_sostenibilidad (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            persona_empresa_organizacion VARCHAR(255),
-            nombre_anio_reporte VARCHAR(255),
-            juez VARCHAR(100),
-            categoria VARCHAR(100),
-            carta_gerencia_general TINYINT DEFAULT 0,
-            uso_lineamientos TINYINT DEFAULT 0,
-            aplicacion_metodologia TINYINT DEFAULT 0,
-            descripcion_metodologia TINYINT DEFAULT 0,
-            descripcion_valores TINYINT DEFAULT 0,
-            compromisos_direccion TINYINT DEFAULT 0,
-            politica_sostenibilidad TINYINT DEFAULT 0,
-            identificacion_grupos_interes TINYINT DEFAULT 0,
-            procesos_dialogo TINYINT DEFAULT 0,
-            alineado_ods TINYINT DEFAULT 0,
-            desempeno_economico TINYINT DEFAULT 0,
-            desempeno_ambiental TINYINT DEFAULT 0,
-            desempeno_social TINYINT DEFAULT 0,
-            sistema_gobernanza TINYINT DEFAULT 0,
-            relacion_variables_economicas TINYINT DEFAULT 0,
-            factor_equilibrio TINYINT DEFAULT 0,
-            factor_comparabilidad TINYINT DEFAULT 0,
-            factor_precision TINYINT DEFAULT 0,
-            factor_periodicidad TINYINT DEFAULT 0,
-            factor_claridad TINYINT DEFAULT 0,
-            factor_verificacion TINYINT DEFAULT 0,
-            puntaje_total TINYINT DEFAULT 0,
-            comentarios TEXT,
-            parcial TINYINT(1) DEFAULT 0,
-            cerrado TINYINT(1) DEFAULT 0,
-            creado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            modificado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY unique_evaluacion (persona_empresa_organizacion, nombre_anio_reporte, juez)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
-        $this->pdo->exec($sql);
     }
 
     public function obtenerPorNombreYJuez($persona, $juez)

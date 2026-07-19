@@ -13,34 +13,6 @@ class Integrado
     public function __construct($pdo)
     {
         $this->pdo = $pdo;
-        $this->crearTablaSiNoExiste();
-    }
-
-    private function crearTablaSiNoExiste()
-    {
-        $sql = "CREATE TABLE IF NOT EXISTS wp_second_stage_integrado (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            persona_empresa_organizacion VARCHAR(255),
-            nombre_anio_reporte VARCHAR(255),
-            juez VARCHAR(100),
-            categoria VARCHAR(100),
-            descripcion_general TINYINT DEFAULT 0,
-            gobierno_corporativo TINYINT DEFAULT 0,
-            modelo_negocio TINYINT DEFAULT 0,
-            riesgos_oportunidades TINYINT DEFAULT 0,
-            estrategia_recursos TINYINT DEFAULT 0,
-            desempeno TINYINT DEFAULT 0,
-            perspectivas_futuras TINYINT DEFAULT 0,
-            bases_elaboracion TINYINT DEFAULT 0,
-            puntaje_total TINYINT DEFAULT 0,
-            comentarios TEXT,
-            parcial TINYINT(1) DEFAULT 0,
-            cerrado TINYINT(1) DEFAULT 0,
-            creado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            modificado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY unique_evaluacion (persona_empresa_organizacion, nombre_anio_reporte, juez)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
-        $this->pdo->exec($sql);
     }
 
     public function obtenerPorClave($persona, $reporte, $juez)

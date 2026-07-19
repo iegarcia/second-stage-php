@@ -10,33 +10,6 @@ class Formulario {
 
     public function __construct($pdo) {
         $this->pdo = $pdo;
-        $this->crearTablaSiNoExiste();
-    }
-
-    private function crearTablaSiNoExiste() {
-        $sql = "CREATE TABLE IF NOT EXISTS wp_second_stage_formulario (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            persona_empresa_organizacion VARCHAR(255),
-            iniciativa VARCHAR(255),
-            juez VARCHAR(100),
-            categoria VARCHAR(100),
-            puntaje_iniciativa_general VARCHAR(10),
-            puntaje_gestion_ambiental VARCHAR(10),
-            puntaje_gestion_social VARCHAR(10),
-            puntaje_gestion_economica VARCHAR(10),
-            puntaje_total VARCHAR(10),
-            merece_premio TEXT,
-            mencion_diversidad_justificacion TEXT,
-            mencion_diversidad_puntaje VARCHAR(10),
-            mencion_clima_justificacion TEXT,
-            mencion_clima_puntaje VARCHAR(10),
-            comentarios TEXT,
-            parcial TINYINT(1) DEFAULT 0,
-            cerrado TINYINT(1) DEFAULT 0,
-            creado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            modificado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
-        $this->pdo->exec($sql);
     }
 
     public function obtenerPorClave($persona, $iniciativa, $juez) {
