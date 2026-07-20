@@ -5,7 +5,7 @@ require_once __DIR__ . '/../services/db.php';
 
 /**
  * Procesa el cambio de contraseña
- * 
+ *
  * @param array $postData Datos del formulario
  * @return array Array con keys: success, message
  */
@@ -15,8 +15,8 @@ function procesarCambioPassword($postData = [])
         return ['success' => false, 'message' => 'Debes estar logueado.'];
     }
 
-    $passwordActual  = $postData['password_actual'] ?? '';
-    $passwordNueva   = $postData['password_nueva'] ?? '';
+    $passwordActual    = $postData['password_actual'] ?? '';
+    $passwordNueva     = $postData['password_nueva'] ?? '';
     $passwordConfirmar = $postData['password_confirmar'] ?? '';
 
     // Validar campos vacíos
@@ -37,8 +37,10 @@ function procesarCambioPassword($postData = [])
     // Validar contraseña actual contra BD
     global $pdo;
     $email = $_SESSION['user']['email'];
-    
-    $stmt = $pdo->prepare("SELECT password_hash FROM wp_second_stage_usuarios WHERE email = :email LIMIT 1");
+
+    $stmt = $pdo->prepare("SELECT id, password_encrypted, nonce, `key`
+                          FROM wp_second_stage_usuarios
+                          WHERE email = :email LIMIT 1");
     $stmt->execute([':email' => $email]);
     $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -46,29 +48,25 @@ function procesarCambioPassword($postData = [])
         return ['success' => false, 'message' => 'Usuario no encontrado.'];
     }
 
-    // Verificar contraseña actual (soporta bcrypt y plain text)
-    $passwordOk = false;
-    if (strlen($usuario['password_hash']) == 60 && password_verify($passwordActual, $usuario['password_hash'])) {
-        $passwordOk = true;
-    } elseif ($usuario['password_hash'] === $passwordActual) {
-        $passwordOk = true;
-    }
+    // Verificar contraseña actual: decifrar con sodium y comparar
+    $plainActual = passwordDecrypt(
+        $usuario['password_encrypted'],
+        $usuario['nonce'],
+        $usuario['key']
+    );
 
-    if (!$passwordOk) {
+    if ($plainActual === false || !hash_equals($plainActual, $passwordActual)) {
         return ['success' => false, 'message' => 'La contraseña actual es incorrecta.'];
     }
 
-    // Guardar nueva contraseña hasheada
-    $nuevoHash = password_hash($passwordNueva, PASSWORD_BCRYPT);
-    
-    $stmt = $pdo->prepare("UPDATE wp_second_stage_usuarios 
-                           SET password_hash = :password_hash, 
-                               primer_login = 0 
-                           WHERE email = :email");
-    $stmt->execute([
-        ':password_hash' => $nuevoHash,
-        ':email' => $email
-    ]);
+    // Guardar nueva contraseña re-encriptada (con nonce nuevo)
+    Usuario::cambiarPassword((int) $usuario['id'], $passwordNueva);
+
+    // Marcar primer_login = 0
+    $stmt = $pdo->prepare("UPDATE wp_second_stage_usuarios
+                          SET primer_login = 0
+                          WHERE id = :id");
+    $stmt->execute([':id' => $usuario['id']]);
 
     // Limpiar sesión del usuario para forzar nuevo login
     unset($_SESSION['user']);
