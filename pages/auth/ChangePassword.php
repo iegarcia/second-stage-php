@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             showMessage($countdownMessage, 'success', BASE_URL . 'login', 4000);
             ?>
         <?php else: ?>
-            <?php showMessage($resultado['message'], 'error'); ?>
+            <?php showMessage($resultado['message'], 'error', null, 3000); ?>
         <?php endif; ?>
     <?php endif; ?>
 

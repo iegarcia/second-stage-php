@@ -8,6 +8,9 @@ define('BASE_PATH', __DIR__ . '/');
 // Incluir constantes de la aplicación
 require_once __DIR__ . '/config/constants.php';
 
+// Incluir conexión a BD (define $pdo global)
+require_once __DIR__ . '/services/db.php';
+
 // Incluir helpers de autenticación y roles
 require_once __DIR__ . '/components/ProtectedRoutes.php';
 require_once __DIR__ . '/components/AuthHelper.php';

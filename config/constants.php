@@ -30,3 +30,19 @@ define('ESTADO_EVALUADO', 'Cerrada');
  */
 define('GUARDADO_PARCIAL', 1);
 define('GUARDADO_FINAL', 0);
+
+/**
+ * Categorías de inscripción (para asignación de jueces)
+ */
+define('CATEGORIAS_INSCRIPCION', [
+    'Grandes Empresas',
+    'PYMES - Mediana',
+    'PYMES - Pequeña',
+    'Microemprendimientos',
+    'ONGs - Fundaciones Empresarias / Miembros de redes globales',
+    'ONGs - Otras',
+    'Sector Público',
+    'Proyectos Mixtos',
+    'Reporte de Sostenibilidad - Aplica a organizaciones que reporten hace 3 años máximo (o 4 años si el reporte fuese bienal)',
+    'Reporte Integrado',
+]);
