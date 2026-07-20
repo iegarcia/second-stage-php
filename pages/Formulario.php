@@ -10,7 +10,6 @@ $proposalDetails = array_filter($proposals, function ($a) use ($id) {
 });
 
 $attendeeData = getDetails(reset($proposalDetails)->fields);
-// var_dump($attendeeData);
 // Obtener datos guardados si existen
 $datosGuardados = getDatosGuardados(
     $attendeeData["people"],
@@ -66,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
         </p>
     </div>
     <br>
-    <form action="" method="post">
+    <form action="" method="post" id="formFormulario">
         <h6><strong>DATOS PARTICIPANTE</strong></h6>
         <br>
         <table class="table table-bordered">
@@ -227,7 +226,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
 
             function guardarParcial() {
                 document.getElementById('guardaParcial').value = "1";
-                document.getElementById('formSostenibilidad').requestSubmit();
+                document.getElementById('formFormulario').requestSubmit();
             }
         </script>
 

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Modelo Sostenibilidad - Gestiona la persistencia de evaluaciones de sostenibilidad
  *
@@ -192,52 +193,5 @@ class Sostenibilidad
         }
 
         return $params;
-    }
-
-    private function mapearDatos($datos)
-    {
-        // Mapeo de nombres de campos largos a nombres cortos para placeholders SQL
-        $camposMapeo = [
-            'carta_gerencia_general'        => 'carta',
-            'uso_lineamientos'              => 'uso',
-            'aplicacion_metodologia'        => 'aplicacion',
-            'descripcion_metodologia'       => 'metodologia',
-            'descripcion_valores'           => 'valores',
-            'compromisos_direccion'         => 'compromisos',
-            'politica_sostenibilidad'       => 'politica',
-            'identificacion_grupos_interes' => 'grupos',
-            'procesos_dialogo'              => 'dialogo',
-            'alineado_ods'                  => 'ods',
-            'desempeno_economico'           => 'economico',
-            'desempeno_ambiental'           => 'ambiental',
-            'desempeno_social'              => 'social',
-            'sistema_gobernanza'            => 'gobernanza',
-            'relacion_variables_economicas' => 'relacion',
-            'factor_equilibrio'             => 'equilibrio',
-            'factor_comparabilidad'         => 'comparabilidad',
-            'factor_precision'              => 'precision',
-            'factor_periodicidad'           => 'periodicidad',
-            'factor_claridad'               => 'claridad',
-            'factor_verificacion'           => 'verificacion',
-        ];
-
-        $mapeo = [
-            ':persona'     => $datos['persona_empresa_organizacion'] ?? '',
-            ':reporte'     => $datos['nombre_anio_reporte'] ?? '',
-            ':juez'        => $datos['juez'] ?? '',
-            ':categoria'   => $datos['categoria'] ?? '',
-            ':comentarios' => $datos['comentarios'] ?? '',
-            ':parcial'     => isset($datos['parcial']) && $datos['parcial'] === '1' ? 1 : 0,
-            ':cerrado'     => isset($datos['parcial']) && $datos['parcial'] === '1' ? 0 : 1,
-        ];
-
-        $mapeo[':total'] = 0;
-        foreach ($camposMapeo as $nombreLargo => $nombreCorto) {
-            $valor                      = intval($datos[$nombreLargo] ?? 0);
-            $mapeo[':' . $nombreCorto]  = $valor;
-            $mapeo[':total']           += $valor;
-        }
-
-        return $mapeo;
     }
 }

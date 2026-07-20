@@ -323,6 +323,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
     // Guardar parcial
     function guardarParcial() {
         document.getElementById('guardaParcial').value = "1";
-        document.getElementById('formSostenibilidad').requestSubmit();
+        document.getElementById('formIntegrado').requestSubmit();
     }
 </script>

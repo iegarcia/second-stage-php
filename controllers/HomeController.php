@@ -1,8 +1,8 @@
 <?php
 
-require_once "ApiController.php";
-require_once "DetalleController.php";
-require_once "./models/Usuario.php";
+require_once __DIR__ . "/ApiController.php";
+require_once __DIR__ . "/DetalleController.php";
+require_once __DIR__ . "/../models/Usuario.php";
 
 if (! isset($_SESSION['attendees'])) {
     // Si no están en la sesión, obtenerlos desde la API

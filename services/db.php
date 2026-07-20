@@ -29,5 +29,7 @@ try {
     $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
-    die("Error de conexión: " . $e->getMessage());
+    error_log("DB connection failed: " . $e->getMessage());
+    http_response_code(500);
+    die("Error interno del servidor. Por favor, intente más tarde.");
 }
