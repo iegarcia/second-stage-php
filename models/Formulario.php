@@ -51,6 +51,7 @@ class Formulario {
             puntaje_total, merece_premio,
             mencion_diversidad_justificacion, mencion_diversidad_puntaje,
             mencion_clima_justificacion, mencion_clima_puntaje,
+            mencion_ia_justificacion, mencion_ia_puntaje,
             comentarios, parcial, cerrado
         ) VALUES (
             :persona_empresa_organizacion, :iniciativa, :juez, :categoria,
@@ -59,6 +60,7 @@ class Formulario {
             :puntaje_total, :merece_premio,
             :mencion_diversidad_justificacion, :mencion_diversidad_puntaje,
             :mencion_clima_justificacion, :mencion_clima_puntaje,
+            :mencion_ia_justificacion, :mencion_ia_puntaje,
             :comentarios, :parcial, :cerrado
         )";
 
@@ -78,6 +80,8 @@ class Formulario {
             mencion_diversidad_puntaje = :mencion_diversidad_puntaje,
             mencion_clima_justificacion = :mencion_clima_justificacion,
             mencion_clima_puntaje = :mencion_clima_puntaje,
+            mencion_ia_justificacion = :mencion_ia_justificacion,
+            mencion_ia_puntaje = :mencion_ia_puntaje,
             comentarios = :comentarios,
             parcial = :parcial,
             cerrado = :cerrado
@@ -106,6 +110,8 @@ class Formulario {
             ':mencion_diversidad_puntaje' => $datos['mencion_diversidad_puntaje'],
             ':mencion_clima_justificacion' => $datos['mencion_clima_justificacion'],
             ':mencion_clima_puntaje' => $datos['mencion_clima_puntaje'],
+            ':mencion_ia_justificacion' => $datos['mencion_ia_justificacion'] ?? '',
+            ':mencion_ia_puntaje' => $datos['mencion_ia_puntaje'] ?? '',
             ':comentarios' => $datos['comentarios'],
             ':parcial' => $datos['parcial'] === '1' ? 1 : 0,
             ':cerrado' => $datos['cerrado'] ?? ($datos['parcial'] === '1' ? 0 : 1),
@@ -124,6 +130,8 @@ class Formulario {
             ':mencion_diversidad_puntaje' => $datos['mencion_diversidad_puntaje'],
             ':mencion_clima_justificacion' => $datos['mencion_clima_justificacion'],
             ':mencion_clima_puntaje' => $datos['mencion_clima_puntaje'],
+            ':mencion_ia_justificacion' => $datos['mencion_ia_justificacion'] ?? '',
+            ':mencion_ia_puntaje' => $datos['mencion_ia_puntaje'] ?? '',
             ':comentarios' => $datos['comentarios'],
             ':parcial' => $datos['parcial'] === '1' ? 1 : 0,
             ':cerrado' => $datos['cerrado'] ?? ($datos['parcial'] === '1' ? 0 : 1),

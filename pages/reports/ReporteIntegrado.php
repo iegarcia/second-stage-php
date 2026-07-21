@@ -281,7 +281,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
             <?php if (puedeEditar() && ! $estaCerrado): ?>
                 <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
                 <button type="submit" class="btn btn-success">Enviar</button>
-                <button type="submit" class="btn btn-secondary" onclick="guardarParcial()">Guardar y continuar más tarde</button>
+                <button type="submit" class="btn btn-secondary" onclick="guardarParcial('formIntegrado')">Guardar y continuar más tarde</button>
             <?php else: ?>
                 <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
             <?php endif; ?>
@@ -298,31 +298,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
     <?php endif; ?>
 </div>
 
+<script src="<?php echo BASE_URL; ?>assets/js/formulario.js"></script>
 <script>
-    // Calcular puntaje total
     function calcularTotal() {
         const selects = document.querySelectorAll('.puntaje');
         let total = 0;
-
         selects.forEach(select => {
-            const value = parseInt(select.value) || 0;
-            total += value;
+            total += parseInt(select.value) || 0;
         });
-
         document.getElementById('puntajeTotal').value = total;
     }
-
-    // Agregar event listeners
     document.querySelectorAll('.puntaje').forEach(select => {
         select.addEventListener('change', calcularTotal);
     });
-
-    // Calcular total al cargar la página con los valores ya precargados
     calcularTotal();
-
-    // Guardar parcial
-    function guardarParcial() {
-        document.getElementById('guardaParcial').value = "1";
-        document.getElementById('formIntegrado').requestSubmit();
-    }
 </script>

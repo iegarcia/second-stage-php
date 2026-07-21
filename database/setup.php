@@ -63,6 +63,8 @@ try {
                 mencion_diversidad_puntaje VARCHAR(10),
                 mencion_clima_justificacion TEXT,
                 mencion_clima_puntaje VARCHAR(10),
+                mencion_ia_justificacion TEXT,
+                mencion_ia_puntaje VARCHAR(10),
                 comentarios TEXT,
                 parcial TINYINT(1) DEFAULT 0,
                 cerrado TINYINT(1) DEFAULT 0,
