@@ -46,11 +46,12 @@ if (!isAdmin()) {
             Esta sección incluye lo relacionado a manipulación de la base de datos. Proceda con precaución.
         </div>
         <div class="d-flex justify-content-center gap-2">
-            <button type="button" class="btn btn-success" disabled>Exportar datos</button>
+            <a href="<?php echo BASE_URL; ?>exportar-backup" class="btn btn-success">Exportar datos (ZIP)</a>
             <button type="button" class="btn btn-danger" disabled>Borrar base de datos</button>
         </div>
     </div>
+</div>
 
-    <br />
-    <a href="<?php echo BASE_URL; ?>" class="btn btn-info">Volver</a>
+<br />
+<a href="<?php echo BASE_URL; ?>" class="btn btn-info">Volver</a>
 </div>

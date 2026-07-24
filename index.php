@@ -28,6 +28,13 @@ if ($page === 'exportar-ranking') {
     exit;
 }
 
+// Si es exportar-backup, generar ZIP (sin partials, antes de output)
+if ($page === 'exportar-backup') {
+    require_once __DIR__ . '/controllers/ExportController.php';
+    exportarBackupZIP();
+    exit;
+}
+
 // Si es logout, manejar también antes de output
 if ($page === 'logout') {
     include_once __DIR__ . "/pages/auth/Logout.php";
