@@ -3,7 +3,7 @@ require_once __DIR__ . '/../controllers/HomeController.php';
 include_once __DIR__ . '/../services/db.php';
 
 // Verificar si hay error en la API
-$apiError = ! isset($_SESSION['attendees']) || empty($_SESSION['attendees']);
+$apiError = ! isset($_SESSION['inscriptions']) || empty($_SESSION['inscriptions']);
 
 if (! $apiError) {
     $attendees = getDataByCategory();
@@ -65,7 +65,7 @@ if (! $apiError) {
                     ?>
                     <tr>
                         <td>
-                            <a href="<?php echo htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8'); ?>detalle/<?php echo (int) $value['id']; ?>">
+                            <a class="text-danger" href="<?php echo htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8'); ?>detalle/<?php echo (int) $value['id']; ?>">
                                 <?php echo htmlspecialchars($value['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
                             </a>
                         </td>

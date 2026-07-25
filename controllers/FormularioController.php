@@ -16,7 +16,7 @@ require_once __DIR__ . '/../helpers/functions.php';
 
 // Inicializar sesión con datos de la API si no existen
 // Esto evita tener que consultar la API en cada request
-if (empty($_SESSION['attendees'])) {
+if (shouldCheckData()) {
     getData();
 }
 

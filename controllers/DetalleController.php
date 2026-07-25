@@ -3,7 +3,7 @@
 require_once __DIR__ . '/ApiController.php';
 
 // Garantizar que los datos de sesión estén disponibles
-if (empty($_SESSION['attendees'])) {
+if (shouldCheckData()) {
     getData();
 }
 
@@ -14,17 +14,15 @@ function searchSecondForm($attendeeDetails)
     if (empty($proposals)) {
         return null;
     }
-    
+
     $email    = $attendeeDetails["email"];
     $category = $attendeeDetails["category"];
 
     $filter = array_filter($proposals, function ($obj) use ($email, $category) {
 
-        // Decodificar el campo JSON en un objeto PHP
-        $fieldsObj    = json_decode($obj->fields, true);
+        $fieldsObj    = json_decode($obj['fields'], true);
         $fieldsString = json_encode($fieldsObj, JSON_UNESCAPED_UNICODE);
 
-        // Buscar si el correo electrónico y la categoría están en la cadena
         if (strpos($fieldsString, $email) !== false && strpos($fieldsString, $category) !== false) {
             return true;
         }

@@ -19,8 +19,8 @@
     } else {
     $secondForm = searchSecondForm($attendeeDetails);
     if ($secondForm !== false && $secondForm !== null) {
-        $secondFormId = $secondForm->entry_id;
-        $cleanedData  = formatData($secondForm->fields);
+        $secondFormId = $secondForm['entry_id'];
+        $cleanedData  = formatData($secondForm['fields']);
     }
     }
 

@@ -4,7 +4,7 @@ require_once __DIR__ . '/ApiController.php';
 require_once __DIR__ . '/../models/Sostenibilidad.php';
 require_once __DIR__ . '/../helpers/functions.php';
 
-if (empty($_SESSION['attendees'])) {
+if (shouldCheckData()) {
     getData();
 }
 

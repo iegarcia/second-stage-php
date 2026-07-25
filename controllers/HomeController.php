@@ -4,8 +4,7 @@ require_once __DIR__ . "/ApiController.php";
 require_once __DIR__ . "/DetalleController.php";
 require_once __DIR__ . "/../models/Usuario.php";
 
-if (! isset($_SESSION['attendees'])) {
-    // Si no están en la sesión, obtenerlos desde la API
+if (shouldCheckData()) {
     getData();
 }
 
@@ -40,7 +39,7 @@ function obtenerEstadoEvaluacion($inscripcion)
 {
     global $pdo;
 
-    $persona    = $inscripcion['name'] . ' - ' . $inscripcion['company'];
+    $persona    = trim($inscripcion['name'] . ' ' . ($inscripcion['company'] ?? ''));
     $iniciativa = $inscripcion['initiative'];
     $juez       = $_SESSION['user']['name'] ?? '';
 

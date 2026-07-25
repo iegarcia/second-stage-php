@@ -6,10 +6,10 @@ include_once __DIR__ . '/../helpers/functions.php';
 $proposals = $_SESSION["second_forms"] ?? [];
 
 $proposalDetails = array_filter($proposals, function ($a) use ($id) {
-    return ($a->entry_id) == $id;
+    return ($a['entry_id']) == $id;
 });
 
-$attendeeData = getDetails(reset($proposalDetails)->fields);
+$attendeeData = getDetails(reset($proposalDetails)['fields']);
 // Obtener datos guardados si existen
 $datosGuardados = getDatosGuardados(
     $attendeeData["people"],
