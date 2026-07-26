@@ -14,7 +14,7 @@ if (! $apiError) {
 
 <div class="container">
     <div class="mt-5" style="background-color: white;">
-        <img src="<?php echo BASE_URL; ?>assets/img/logo_blanco.png" alt="logo" width="100%" />
+        <img src="https://premiosostenibilidad.com.ar/wp-content/uploads/2025/05/INSCRIPCIONES-1536x384.webp" alt=" logo" width="100%" />
         <hr />
         <h2 class="text-center text-decoration-underline mt-3">Empresas inscriptas</h2>
         <hr />

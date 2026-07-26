@@ -67,34 +67,39 @@ function obtenerEstadoEvaluacion($inscripcion)
     }
 
     // Buscar evaluación en BD
-    $sql = "SELECT parcial, cerrado FROM $tabla
-            WHERE persona_empresa_organizacion = :persona
-            AND $campo_nombre = :iniciativa
-            AND juez = :juez
-            LIMIT 1";
+    try {
+        $sql = "SELECT parcial, cerrado FROM $tabla
+                WHERE persona_empresa_organizacion = :persona
+                AND $campo_nombre = :iniciativa
+                AND juez = :juez
+                LIMIT 1";
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        ':persona'    => $persona,
-        ':iniciativa' => $iniciativa,
-        ':juez'       => $juez,
-    ]);
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':persona'    => $persona,
+            ':iniciativa' => $iniciativa,
+            ':juez'       => $juez,
+        ]);
 
-    $evaluacion = $stmt->fetch(PDO::FETCH_ASSOC);
+        $evaluacion = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (! $evaluacion) {
+        if (! $evaluacion) {
+            return 'Nuevo';
+        }
+
+        if ($evaluacion['cerrado'] == 1) {
+            return 'Evaluado';
+        }
+
+        if ($evaluacion['parcial'] == 1) {
+            return 'En proceso';
+        }
+
+        return 'Nuevo';
+    } catch (PDOException $e) {
+        // Tabla no existe (ej: borrada con drop)
         return 'Nuevo';
     }
-
-    if ($evaluacion['cerrado'] == 1) {
-        return 'Evaluado';
-    }
-
-    if ($evaluacion['parcial'] == 1) {
-        return 'En proceso';
-    }
-
-    return 'Nuevo';
 }
 
 function getDataByCategory()

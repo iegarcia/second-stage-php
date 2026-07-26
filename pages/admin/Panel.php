@@ -1,8 +1,15 @@
 <?php
+require_once __DIR__ . '/../../helpers/functions.php';
+
 // Solo accesible para admin
 if (!isAdmin()) {
     header('Location: ' . BASE_URL);
     exit;
+}
+
+$flash = $_SESSION['flash'] ?? null;
+if ($flash) {
+    unset($_SESSION['flash']);
 }
 ?>
 
@@ -43,11 +50,30 @@ if (!isAdmin()) {
         <h3 class="text-center">Zona de peligro</h3>
         <hr />
         <div class="alert alert-primary text-center" role="alert">
-            Esta sección incluye lo relacionado a manipulación de la base de datos. Proceda con precaución.
+            Esta sección incluye lo relacionado a manipulación de la base de datos. <strong>Proceda con precaución!</strong>
         </div>
-        <div class="d-flex justify-content-center gap-2">
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
             <a href="<?php echo BASE_URL; ?>exportar-backup" class="btn btn-success">Exportar datos (ZIP)</a>
-            <button type="button" class="btn btn-danger" disabled>Borrar base de datos</button>
+            <button type="button" id="btnLimpiarBD" class="btn btn-danger">Borrar base de datos</button>
+            <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownSetup" data-bs-toggle="dropdown" aria-expanded="false">
+                    Restablecer sistema
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dropdownSetup">
+                    <li>
+                        <a class="dropdown-item" href="<?php echo BASE_URL; ?>database/setup.php?accion=crear&redirect=panel">
+                            Crear estructura base de datos
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" id="btnDrop">
+                            Borrar tablas
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+
         </div>
     </div>
 </div>
@@ -55,3 +81,53 @@ if (!isAdmin()) {
 <br />
 <a href="<?php echo BASE_URL; ?>" class="btn btn-info">Volver</a>
 </div>
+
+<?php if ($flash): ?>
+    <?php $flashIcon = $flash['type'] === 'success' ? 'success' : 'error'; ?>
+    <?php showMessage($flash['message'], $flashIcon, null, 3000); ?>
+<?php else: ?>
+    <?php includeSweetAlert(); ?>
+<?php endif; ?>
+
+<script>
+    document.getElementById('btnLimpiarBD')?.addEventListener('click', function() {
+        Swal.fire({
+            title: '¿Borrar base de datos?',
+            html: 'Se eliminarán <strong>todas las evaluaciones, mencionas y puntuajes</strong>.' +
+                '<br><br><strong>Esto es irreversible.</strong>',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Borrar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                postSubmit('<?php echo BASE_URL; ?>limpiar-base-datos');
+            }
+        });
+    });
+
+    document.getElementById('btnDrop')?.addEventListener('click', function() {
+        Swal.fire({
+            title: '¿Borrar estructura?',
+            html: 'Esto es un <strong>borrado masivo de la base de datos</strong>. <br/> No solo los datos se eliminaran, también las tablas de la base de datos y tendrá que recrearlas para que el sistema funcione. <strong>USAR CON PRECAUCIÓN!!!</strong>',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Borrar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                postSubmit('<?php echo BASE_URL; ?>drop-tablas');
+            }
+        });
+    });
+
+    function postSubmit(url) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>

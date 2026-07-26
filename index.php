@@ -35,6 +35,19 @@ if ($page === 'exportar-backup') {
     exit;
 }
 
+// Si es limpiar-base-datos, truncar eval tables (POST only, admin-only, sin partials)
+if ($page === 'limpiar-base-datos' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_once __DIR__ . '/controllers/ExportController.php';
+    limpiarBaseDatos();
+}
+
+// Si es drop-tablas, DROP eval tables (POST only, admin-only, sin partials)
+if ($page === 'drop-tablas' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_once __DIR__ . '/controllers/ExportController.php';
+    require_once __DIR__ . '/database/setup.php';
+    ejecutarDropEval();
+}
+
 // Si es logout, manejar también antes de output
 if ($page === 'logout') {
     include_once __DIR__ . "/pages/auth/Logout.php";
