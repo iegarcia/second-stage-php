@@ -44,12 +44,6 @@ if ($page === 'drop-tablas' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     ejecutarDropEval();
 }
 
-// Si es logout, manejar también antes de output
-if ($page === 'logout') {
-    include_once __DIR__ . "/pages/auth/Logout.php";
-    exit;
-}
-
 // Incluir archivos de componentes básicos (partials)
 include_once __DIR__ . "/partials/pageStart.php";
 
