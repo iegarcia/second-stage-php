@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
 
     <div class="form-header">
         <h6 class="form-header-title">
-            PREMIO BRITCHAM ARGENTINA AL LIDERAZGO SOSTENIBLE 2023
+            PREMIO BRITCHAM ARGENTINA AL LIDERAZGO SOSTENIBLE <?php echo date('Y'); ?>
         </h6>
         <h6 class="form-header-title">
             PLANILLA DE EVALUACIÓN - PRIMERA INSTANCIA

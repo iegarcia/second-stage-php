@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
     </div>
 
     <div class="form-header">
-        <h6 class="form-header-title">PREMIO BRITCHAM ARGENTINA AL LIDERAZGO SOSTENIBLE 2023</h6>
+        <h6 class="form-header-title">PREMIO BRITCHAM ARGENTINA AL LIDERAZGO SOSTENIBLE <?php echo date('Y'); ?></h6>
         <h6 class="form-header-title"><strong>Planilla de Evaluación - REPORTE INTEGRADO</strong></h6>
     </div>
 
