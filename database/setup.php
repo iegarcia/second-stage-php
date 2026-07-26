@@ -62,6 +62,12 @@ session_start();
 $accion   = $_GET['accion'] ?? 'crear';
 $redirect = ($_GET['redirect'] ?? '') === 'panel';
 
+// Acciones destructivas solo vía POST (desde index.php o formulario directo)
+if (in_array($accion, ['truncate', 'drop-eval'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    die("Método no permitido. Las acciones destructivas requieren POST.");
+}
+
 if (in_array($accion, ['truncate', 'drop-eval'], true)) {
     if (!isAdmin()) {
         if ($redirect) {
