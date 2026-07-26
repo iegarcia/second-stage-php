@@ -1,11 +1,7 @@
 <?php
 session_start();
 
-// Definir constantes ANTES de incluir partials
-define('BASE_URL', '/second-stage-php/');
-define('BASE_PATH', __DIR__ . '/');
-
-// Incluir constantes de la aplicación
+// Incluir constantes de la aplicación (define BASE_URL con guard)
 require_once __DIR__ . '/config/constants.php';
 
 // Incluir conexión a BD (define $pdo global)

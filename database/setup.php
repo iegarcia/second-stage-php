@@ -98,7 +98,7 @@ try {
             $messages[] = "Datos eliminados de " . DB_PREFIX . "integrado";
 
             array_unshift($messages, "La estructura se ha conservado.");
-            array_unshift($messages, "✅ Datos eliminados de todas las tablas correctamente.");
+            array_unshift($messages, "Datos eliminados de todas las tablas correctamente.");
             break;
 
         case 'drop-eval':
@@ -107,7 +107,7 @@ try {
             $pdo->exec("DROP TABLE IF EXISTS " . DB_PREFIX . "integrado");
             $pdo->exec("DROP TABLE IF EXISTS " . DB_PREFIX . "sostenibilidad");
             $pdo->exec("DROP TABLE IF EXISTS " . DB_PREFIX . "formulario");
-            $messages[] = "✅ Tablas de evaluación eliminadas:";
+            $messages[] = "Tablas de evaluación eliminadas:";
             $messages[] = "• " . DB_PREFIX . "formulario";
             $messages[] = "• " . DB_PREFIX . "sostenibilidad";
             $messages[] = "• " . DB_PREFIX . "integrado";
@@ -129,7 +129,7 @@ try {
                 primer_login TINYINT(1) DEFAULT 1,
                 creado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC");
-            $messages[] = "✅ " . DB_PREFIX . "usuarios verificada/creada.";
+            $messages[] = "" . DB_PREFIX . "usuarios verificada/creada.";
 
             // Formulario
             $pdo->exec("CREATE TABLE IF NOT EXISTS " . DB_PREFIX . "formulario (
@@ -157,7 +157,7 @@ try {
                 modificado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 UNIQUE KEY unique_evaluacion (persona_empresa_organizacion(100), iniciativa(50), juez(50))
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC");
-            $messages[] = "✅ " . DB_PREFIX . "formulario verificada/creada.";
+            $messages[] = "" . DB_PREFIX . "formulario verificada/creada.";
 
             // Sostenibilidad (21 criterios)
             $pdo->exec("CREATE TABLE IF NOT EXISTS " . DB_PREFIX . "sostenibilidad (
@@ -195,7 +195,7 @@ try {
                 modificado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 UNIQUE KEY unique_evaluacion (persona_empresa_organizacion(100), nombre_anio_reporte(100), juez(50))
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC");
-            $messages[] = "✅ " . DB_PREFIX . "sostenibilidad verificada/creada.";
+            $messages[] = "" . DB_PREFIX . "sostenibilidad verificada/creada.";
 
             // Integrado (8 criterios)
             $pdo->exec("CREATE TABLE IF NOT EXISTS " . DB_PREFIX . "integrado (
@@ -220,7 +220,7 @@ try {
                 modificado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 UNIQUE KEY unique_evaluacion (persona_empresa_organizacion(100), nombre_anio_reporte(100), juez(50))
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC");
-            $messages[] = "✅ " . DB_PREFIX . "integrado verificada/creada.";
+            $messages[] = "" . DB_PREFIX . "integrado verificada/creada.";
 
             // Crear índices (MySQL 5.7 compatible)
             $indexes = [
@@ -250,14 +250,14 @@ try {
                     }
                 }
             }
-            $messages[] = "✅ Índices verificados/creados.";
+            $messages[] = "Índices verificados/creados.";
             break;
     }
 
     if ($redirect) {
         $_SESSION['flash'] = [
             'type'    => 'success',
-            'message' => "Acción '$accion' completada. " . implode(' | ', $messages),
+            'message' => "Acción '$accion' completada. " . implode('  ', $messages),
         ];
         header('Location: ' . BASE_URL . 'panel');
         exit;

@@ -5,6 +5,15 @@
  * 
  * Roles de usuario
  */
+
+// BASE_URL definida aquí para que esté disponible desde cualquier entrada (index.php o scripts directos)
+if (!defined('BASE_URL')) {
+    define('BASE_URL', '/second-stage-php/');
+}
+if (!defined('BASE_PATH')) {
+    define('BASE_PATH', dirname(__DIR__) . '/');
+}
+
 define('ROLE_ADMIN', 0);
 define('ROLE_JUEZ', 1);
 define('ROLE_AUDITOR', 2);
