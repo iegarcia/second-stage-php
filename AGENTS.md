@@ -1,80 +1,114 @@
 # Second Stage PHP - Agent Guide
 
 ## Project Overview
-PHP web application for "Premios Sostenibilidad BritCham Argentina" judging process. Migrating from React 18 + Firebase to PHP + MySQL.
-
-## Critical Files (Read First)
-- `PROGRESO.md` - **Main progress tracking (BRONZE SOURCE OF TRUTH)**
-- `.opencode/memory/session-log.md` - Session history
-- `.opencode/memory/decisions.md` - Architectural decisions
-- `.opencode/memory/pending.md` - Current blockers
-
-## Tech Stack
-- **PHP:** 5.7.22 (vanilla, no framework)
-- **MySQL:** 5.7.22 (via PDO)
-- **Server:** WAMP (`/second-stage-php/`)
-- **Frontend:** Bootstrap 5.3, SweetAlert2
+PHP web application for "Premios Sostenibilidad BritCham Argentina" judging process. Migrated from React 18 + Firebase to PHP + MySQL.
 
 ## Architecture
 ```
-index.php (router, BASE_URL/BASE_PATH defined here)
-├── controllers/      # Function-based, not classes
-├── models/           # Simple PHP classes
-├── pages/            # Views (admin/, auth/, reportes/)
-├── components/       # Shared UI
-├── partials/         # Layout wrappers (pageStart.php, pageEnd.php)
-└── services/         # DB connection
+index.php (router: session_start → constants → DB → routing → pageStart/pageEnd)
+├── config/constants.php      # BASE_URL, BASE_PATH, role/form/state constants
+├── controllers/              # Function-based (not classes)
+├── models/                   # Simple PDO classes (Formulario, Sostenibilidad, Integrado, Usuario)
+├── pages/                    # Views (admin/, auth/, reports/)
+├── components/               # Shared UI + helpers (AppNavbar, AuthHelper, ProtectedRoutes)
+├── partials/                 # pageStart.php / pageEnd.php (Bootswatch Sandstone wrapper)
+├── services/                 # db.php, CacheService.php, EmailService.php, PasswordCrypto.php
+├── cache/                    # File cache (auto-generated, 4 .json + meta.json + gzip)
+└── helpers/functions.php     # SweetAlert, showMessage, mostrarEstado, procesarEvaluacion
 ```
 
-## Database Structure
-**Tables:** `wp_second_stage_*` prefix (shared WordPress DB)
-- `usuarios` - Judges + categories (JSON)
-- `formulario` - First instance (4 criteria + 2 mentions)
-- `sostenibilidad` - 21 specific criteria
-- `integrado` - 8 specific criteria
-- `innovacion` - 1 criterion (1-10 points)
-- `scores` - Centralized rankings
+**Key: Vanilla PHP 8.1+. No Composer. No framework.**
 
-## Session Keys
-```php
-$_SESSION['attendees']          // Raw API data
-$_SESSION['inscriptions']       // Formatted list
-$_SESSION['second_forms']       // Empty by design (normal)
-$_SESSION['integrated_reports'] // Integrated reports
-$_SESSION['sustainability_reports']
-$_SESSION['user']               // HARDCODED - needs auth
+## Critical Files
+- `.opencode/memory/session-log.md` — Session history (most current)
+- `config/constants.php` — All app-wide constants (read first)
+
+## Entrypoints
+| URL | File |
+|-----|------|
+| `/` | `pages/Home.php` |
+| `/formulario/{id}` | `pages/Formulario.php` |
+| `/sostenibilidad/{id}` | `pages/reports/ReporteSostenibilidad.php` |
+| `/integrado/{id}` | `pages/reports/ReporteIntegrado.php` |
+| `/login` | `pages/auth/Login.php` |
+| `/logout` | `pages/auth/Logout.php` |
+| `/cambiar-clave` | `pages/auth/ChangePassword.php` |
+| `/panel` | `pages/admin/Panel.php` |
+| `/ranking` | `pages/admin/RankingCategorias.php` |
+| `/registro-jueces-auditores` | `pages/admin/RegistroJuecesAuditores.php` |
+
+**Router:** `index.php:52` — URLs like `page/ID` are parsed into `$page` and `$id`.
+
+## Database
+**4 tables** with `wp_second_stage_` prefix (shared WordPress DB):
+- `usuarios` — Judges/auditors with sodium-reversible passwords
+- `formulario` — First instance (4 criteria + 3 mentions: diversidad, clima, IA)
+- `sostenibilidad` — 21 criteria (max 48 pts)
+- `integrado` — 8 criteria (max 24 pts)
+
+No `scores` table. No `innovacion` (stub only).
+
+## Auth & Roles
+- Login: `Usuario::validarLogin()` — sodium decrypt + `hash_equals()`
+- Passwords: **sodium_crypto_secretbox** (reversible, per-user key+nonce), NOT bcrypt
+- `primer_login=1` → force password change on first login
+- `$_SESSION['user']` = `{name, email, role, categories, primer_login}`
+- Roles: `ROLE_ADMIN=0`, `ROLE_JUEZ=1`, `ROLE_AUDITOR=2`
+- `AuthHelper.php`: `isAdmin()`, `puedeEditar()` (=admin or juez), `isAuditor()`
+- `ProtectedRoutes.php`: `requireAuth()` — all pages except `login`/`logout`
+- Logout: `session_destroy()` + redirect with 3s banner
+
+## Cache / API Pipeline
+- `ApiController.php:getData()` fetches `https://premiosostenibilidad.com.ar/wp-json/mo/v1/enrolled`
+- TTL: 300s via `shouldCheckData()`
+- Cache busting: MD5 fingerprint of raw JSON compared with `cache/meta.json`
+- **4 session keys** populated: `inscriptions`, `second_forms`, `integrated_reports`, `sustainability_reports`
+- File cache: `cache/{type}.json` (second_forms gzipped as `.json.gz`), writes with `flock(LOCK_EX)`
+- `$_SESSION['second_forms']` is **empty by design** (normal)
+
+## Evaluation Flow (ALL 3 FORMS)
+1. URL `/sostenibilidad/{entry_id}` → controller finds attendee in session data
+2. Identifies record by `persona_empresa_organizacion` + `nombre_anio_reporte` + `juez`
+3. `obtenerPorNombreYJuez()` / `obtenerPorClave()` — SELECT from DB
+4. Pre-fills form with saved data; if `cerrado=1`, disables all inputs
+5. POST: `procesarEvaluacion(modelo, $formData)` → model->guardar()
+6. `guardar()`: checks if record exists → UPDATE else INSERT
+7. `parcial=1` = draft (`cerrado=0`), `parcial=0` = final (`cerrado=1`)
+
+## Commands (browser)
 ```
+# Create tables (idempotent)
+/second-stage-php/database/setup.php?accion=crear
 
-## Commands
-```bash
-# Setup (run once)
-database/setup.php
+# Import test users (34 hardcoded)
+php database/importar_usuarios.php
 
-# Cleanup (drop tables)
-database/cleanup.php
+# Destructive admin actions (POST only):
+# /second-stage-php/limpiar-base-datos  → TRUNCATE eval tables
+# /second-stage-php/drop-tablas         → DROP eval tables
 
-# Diagnose
-/diagnostico.php
+# Downloads:
+# /second-stage-php/exportar-ranking    → FPDF (winner per category)
+# /second-stage-php/exportar-backup     → ZIP of all 4 tables as CSV
 ```
 
 ## Development Rules
-1. **Paths:** Use `__DIR__` for includes (no relative paths)
-2. **URLs:** Always use `BASE_URL` constant
-3. **Session:** Check `isset()` before accessing `$_SESSION` keys
-4. **Validation:** Use `isset()` and `empty()`, never trust input
-5. **MySQL 5.7:** No `CREATE INDEX IF NOT EXISTS` - use INFORMATION_SCHEMA check
-6. **Output:** `htmlspecialchars()` on all output (LFI protection via `realpath()`)
+1. **Includes:** Always `__DIR__` — never relative paths
+2. **URLs:** Always `BASE_URL` constant (`/second-stage-php/`)
+3. **Session:** Check `isset()` before accessing `$_SESSION`
+4. **Output:** `htmlspecialchars()` on all output; LFI via `realpath()` guard in router
+5. **MySQL:** 8.x, no `CREATE INDEX IF NOT EXISTS` (verify via INFORMATION_SCHEMA if needed)
+6. **Global `$pdo`:** Declared in `services/db.php`, accessed via `global $pdo`
+7. **TRUNCATE:** Implicit commit in MySQL — cannot be wrapped in transactions
+8. **Sodium extension required** for auth/PasswordCrypto.php
+9. **SSL verify disabled** in `EmailService.php` (WAMP workaround, no `cacert.pem`)
+10. **Cache dir** must be writable; `.htaccess` denies direct access
 
-## Current Status (2026-04-30)
-✅ First instance form saving (partial/final)
-✅ Database structure complete
-✅ Session caching working
-❌ Authentication (hardcoded user)
-❌ Load previous values
-❌ Other controllers (Sostenibilidad, Integrado, Innovación)
+## Current Status (2026-07-26)
+✅ All 3 evaluation forms saving (partial/final)
+✅ Auth with login, roles, password change, logout
+✅ Load previous values on all forms
+✅ Admin panel: CRUD jueces, ranking PieChart + PDF, CSV/ZIP backup
+✅ Cache with TTL + fingerprint busting
+❌ Innovación module (deprecated, not needed)
 
-## Gotchas
-- `.env` file for DB credentials (localhost:3307) - **not committed**
-- `pageStart.php` included AFTER constants defined in `index.php`
-- Controllers auto-initialize session: `if (empty($_SESSION['attendees'])) getData();`
-- `parcial=1` → draft, `parcial=0` → final (cerrado=1)
