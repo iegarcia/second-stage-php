@@ -262,7 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
         <!-- Comentarios -->
         <div class="mb-3">
             <label><strong>Comentarios</strong> (utilizar como excepción):</label>
-            <textarea name="comentarios" class="form-control" rows="3" <?php echo $disabledAttr; ?>></textarea>
+            <textarea name="comentarios" class="form-control" rows="3" <?php echo $disabledAttr; ?>><?php echo htmlspecialchars($attendeeData['comentarios'] ?? '') ?></textarea>
         </div>
 
         <!-- Aceptación -->

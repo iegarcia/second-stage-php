@@ -83,8 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
 
         <!-- Mensajes informativos -->
         <?php mostrarEstado($estaCerrado, $datosGuardados); ?>
-        </tbody>
-        </table>
 
         <br>
 

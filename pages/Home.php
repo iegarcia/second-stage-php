@@ -13,25 +13,27 @@ if (! $apiError) {
 ?>
 
 <div class="container">
-    <div class="mt-5" style="background-color: white;">
+    <div class="mt-3" style="background-color: white;">
         <img src="https://premiosostenibilidad.com.ar/wp-content/uploads/2025/05/INSCRIPCIONES-1536x384.webp" alt=" logo" width="100%" />
         <hr />
         <h2 class="text-center text-decoration-underline mt-3">Empresas inscriptas</h2>
         <hr />
         <br />
     </div>
-
-    <!-- Spinner mientras se obtienen datos (no se usa actualmente, se carga sincrónicamente) -->
-    <!-- <div class="d-flex text-light spinner-container mt-4">
-        <div class="spinner-border mt-4 spinner-size" role="status">
-            <span class="visually-hidden">Loading...</span>
-        </div>
-
-        <h4 class="text-dark mt-3 mb-3">
-            Obteniendo datos. Por favor espere...
-        </h4>
-    </div> -->
-
+    <?php
+    require_once __DIR__ . '/../services/CacheService.php';
+    $cacheMeta = loadAttendeesMeta();
+    $inscCount = count($_SESSION['inscriptions'] ?? []);
+    $lastCheck = $_SESSION['attendees_checked_at'] ?? 0;
+    $cacheDate = $cacheMeta ? date('d/m H:i', $cacheMeta['fetched_at'] ?? 0) : '—';
+    $apiCount  = $cacheMeta['count'] ?? '—';
+    ?>
+    <div class="alert alert-info small py-1 mb-0 text-center" style="font-size:0.8rem;">
+        DEV: <?= $inscCount ?> inscripciones en sesión | API devolvió <?= $apiCount ?> | Cache desde <?= $cacheDate ?>
+        <?php if ($lastCheck > 0): ?>
+            | <abbr title="Último check contra API"><?= date('d/m H:i', $lastCheck) ?></abbr>
+        <?php endif; ?>
+    </div>
     <!-- Condicional para mostrar datos de inscriptions -->
     <div class="table-responsive">
         <!-- Botón Export si se habilita -->
@@ -96,14 +98,4 @@ if (! $apiError) {
         </div>
     <?php endif; ?>
 
-    <?php if (isset($_GET['mensaje'])): ?>
-        <script type="module">
-            const mensaje = '<?php echo $_GET['mensaje']; ?>';
-            if (mensaje === 'enviado') {
-                showMessage('¡Evaluación enviada! Los datos fueron guardados correctamente. La evaluación está cerrada y no puede ser modificada.', 'success');
-            } else if (mensaje === 'borrador') {
-                showMessage('Borrador guardado. Los datos fueron guardados como borrador. Podés continuar la evaluación cuando lo necesites.', 'info');
-            }
-        </script>
-    <?php endif; ?>
 </div>

@@ -11,12 +11,13 @@ function includeSweetAlert()
     $included = true;
 }
 
-function showMessage($text, $icon, $redirectUrl = BASE_URL, $delayMs = 1500)
+function showMessage($text, $icon, $redirectUrl = null, $delayMs = 1500)
 {
     includeSweetAlert();
 
     $text = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
     $icon = htmlspecialchars($icon, ENT_QUOTES, 'UTF-8');
+    $redirectUrl = $redirectUrl ?? BASE_URL;
 
     $redirectScript = '';
     if ($redirectUrl) {

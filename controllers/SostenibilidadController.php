@@ -26,9 +26,9 @@ function getSostenibilidadData($id)
     $persona_empresa_organizacion = ($attendeeDetails["name"] ?? "") . " - " . ($attendeeDetails["company"] ?? "");
     $juez                         = $_SESSION['user']['name'] ?? '';
 
-    // 3. Buscar evaluación guardada por nombre + juez (TU ENFOQUE)
+    // 3. Buscar evaluación guardada por nombre + reporte + juez
     $modelo = getSostenibilidadModel();
-    $saved  = $modelo->obtenerPorNombreYJuez($persona_empresa_organizacion, $juez);
+    $saved  = $modelo->obtenerPorNombreYJuez($persona_empresa_organizacion, $attendeeDetails["report"] ?? '', $juez);
 
     // 4. Retornar datos del postulante + datos guardados (si existen)
     return [

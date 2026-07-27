@@ -106,7 +106,7 @@ class Integrado
             ':reporte' => $datos['nombre_anio_reporte'],
             ':juez' => $datos['juez'],
             ':categoria' => $datos['categoria'],
-            ':comentarios' => $datos['comentarios'],
+            ':comentarios' => $datos['comentarios'] ?? '',
             ':parcial' => $datos['parcial'] === '1' ? 1 : 0,
             ':cerrado' => $datos['parcial'] === '1' ? 0 : 1,
         );

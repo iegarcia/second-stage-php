@@ -15,16 +15,18 @@ class Sostenibilidad
         $this->pdo = $pdo;
     }
 
-    public function obtenerPorNombreYJuez($persona, $juez)
+    public function obtenerPorNombreYJuez($persona, $reporte, $juez)
     {
         $sql = "SELECT * FROM wp_second_stage_sostenibilidad
             WHERE persona_empresa_organizacion = :persona
+            AND nombre_anio_reporte = :reporte
             AND juez = :juez
             LIMIT 1";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':persona' => $persona,
+            ':reporte' => $reporte,
             ':juez'    => $juez,
         ]);
 
@@ -35,6 +37,7 @@ class Sostenibilidad
     {
         $existente = $this->obtenerPorNombreYJuez(
             $datos['persona_empresa_organizacion'],
+            $datos['nombre_anio_reporte'],
             $datos['juez']
         );
 
