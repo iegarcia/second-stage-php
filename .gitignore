@@ -1,2 +1,10 @@
 .env
 .opencode/
+opencode.json
+schema-documentacion.sql
+cache/inscriptions.json
+cache/integrated_reports.json
+cache/meta.json
+cache/sustainability_reports.json
+cache/second_forms.json.gz
+database/importar_usuarios.php
