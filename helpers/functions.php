@@ -29,13 +29,12 @@ function showMessage($text, $icon, $redirectUrl = null, $delayMs = 1500)
 
     $text = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
     $icon = htmlspecialchars($icon, ENT_QUOTES, 'UTF-8');
-    $redirectUrl = $redirectUrl ?? BASE_URL;
 
     $redirectScript = '';
-    if ($redirectUrl) {
-        $redirectUrl = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
+    if ($redirectUrl !== null && $redirectUrl !== '') {
+        $redirectUrlSafe = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
         // Sin redirección adicional - SweetAlert ya tiene timer; redirigir inmediatamente al cerrar
-        $redirectScript = "window.location.href = '{$redirectUrl}';";
+        $redirectScript = "window.location.href = '{$redirectUrlSafe}';";
     }
 
     echo "<script>

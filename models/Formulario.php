@@ -75,7 +75,7 @@ class Formulario {
             mencion_diversidad_justificacion, mencion_diversidad_puntaje,
             mencion_clima_justificacion, mencion_clima_puntaje,
             mencion_ia_justificacion, mencion_ia_puntaje,
-            comentarios, parcial, cerrado
+            comentarios, aceptacion_reglamento, parcial, cerrado
         ) VALUES (
             :persona_empresa_organizacion, :iniciativa, :juez, :categoria,
             :puntaje_iniciativa_general, :puntaje_gestion_ambiental,
@@ -84,7 +84,7 @@ class Formulario {
             :mencion_diversidad_justificacion, :mencion_diversidad_puntaje,
             :mencion_clima_justificacion, :mencion_clima_puntaje,
             :mencion_ia_justificacion, :mencion_ia_puntaje,
-            :comentarios, :parcial, :cerrado
+            :comentarios, :aceptacion_reglamento, :parcial, :cerrado
         )";
 
         $stmt = $this->pdo->prepare($sql);
@@ -113,6 +113,7 @@ class Formulario {
             mencion_ia_justificacion = :mencion_ia_justificacion,
             mencion_ia_puntaje = :mencion_ia_puntaje,
             comentarios = :comentarios,
+            aceptacion_reglamento = :aceptacion_reglamento,
             parcial = :parcial,
             cerrado = :cerrado
             WHERE id = :id";
@@ -150,6 +151,7 @@ class Formulario {
             ':mencion_ia_justificacion' => $datos['mencion_ia_justificacion'] ?? '',
             ':mencion_ia_puntaje' => $datos['mencion_ia_puntaje'] ?? '',
             ':comentarios' => $datos['comentarios'],
+            ':aceptacion_reglamento' => !empty($datos['aceptacion_reglamento']) ? 1 : 0,
             ':parcial' => $datos['parcial'] === '1' ? 1 : 0,
             ':cerrado' => $datos['cerrado'] ?? ($datos['parcial'] === '1' ? 0 : 1),
         );
@@ -177,6 +179,7 @@ class Formulario {
             ':mencion_ia_justificacion' => $datos['mencion_ia_justificacion'] ?? '',
             ':mencion_ia_puntaje' => $datos['mencion_ia_puntaje'] ?? '',
             ':comentarios' => $datos['comentarios'],
+            ':aceptacion_reglamento' => !empty($datos['aceptacion_reglamento']) ? 1 : 0,
             ':parcial' => $datos['parcial'] === '1' ? 1 : 0,
             ':cerrado' => $datos['cerrado'] ?? ($datos['parcial'] === '1' ? 0 : 1),
         );

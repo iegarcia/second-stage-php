@@ -44,6 +44,39 @@ if ($page === 'drop-tablas' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     ejecutarDropEval();
 }
 
+// Si es crear-estructura, CREATE TABLE IF NOT EXISTS (admin-only, sin partials)
+if ($page === 'crear-estructura') {
+    require_once __DIR__ . '/database/setup.php';
+    ejecutarCrearEstructura();
+}
+
+// Pre-chequeos antes de pageStart.php para evitar "headers already sent"
+
+// Si entra a /login ya logueado, redirigir al home
+if ($page === 'login' && isLoggedIn()) {
+    header('Location: ' . BASE_URL);
+    exit;
+}
+
+// Si hace POST a /login, procesar antes de pageStart.php
+if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_once __DIR__ . '/controllers/LoginController.php';
+    $resultado = procesarLogin($_POST);
+
+    if ($resultado['success'] && $resultado['redirect']) {
+        header('Location: ' . $resultado['redirect']);
+        exit;
+    }
+
+    // Login falló: guardar mensaje en flash y redirigir al login
+    $_SESSION['flash'] = [
+        'type'    => 'error',
+        'message' => $resultado['message'],
+    ];
+    header('Location: ' . BASE_URL . 'login');
+    exit;
+}
+
 // Incluir archivos de componentes básicos (partials)
 include_once __DIR__ . "/partials/pageStart.php";
 

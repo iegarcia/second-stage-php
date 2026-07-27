@@ -78,11 +78,11 @@ class Integrado
             descripcion_general, gobierno_corporativo, modelo_negocio,
             riesgos_oportunidades, estrategia_recursos, desempeno,
             perspectivas_futuras, bases_elaboracion, puntaje_total,
-            comentarios, parcial, cerrado
+            comentarios, aceptacion_reglamento, parcial, cerrado
         ) VALUES (
             :persona, :reporte, :juez, :categoria,
             :descripcion, :gobierno, :modelo, :riesgos, :estrategia, :desempeno,
-            :perspectivas, :bases, :total, :comentarios, :parcial, :cerrado
+            :perspectivas, :bases, :total, :comentarios, :aceptacion_reglamento, :parcial, :cerrado
         )";
 
         $stmt = $this->pdo->prepare($sql);
@@ -109,6 +109,7 @@ class Integrado
             bases_elaboracion = :bases,
             puntaje_total = :total,
             comentarios = :comentarios,
+            aceptacion_reglamento = :aceptacion_reglamento,
             parcial = :parcial,
             cerrado = :cerrado
             WHERE id = :id";
@@ -144,6 +145,7 @@ class Integrado
             ':juez' => $datos['juez'],
             ':categoria' => $datos['categoria'],
             ':comentarios' => $datos['comentarios'] ?? '',
+            ':aceptacion_reglamento' => !empty($datos['aceptacion_reglamento']) ? 1 : 0,
             ':parcial' => $datos['parcial'] === '1' ? 1 : 0,
             ':cerrado' => $datos['parcial'] === '1' ? 0 : 1,
         );
@@ -183,6 +185,7 @@ class Integrado
 
         $params = array(
             ':comentarios' => $datos['comentarios'] ?? '',
+            ':aceptacion_reglamento' => !empty($datos['aceptacion_reglamento']) ? 1 : 0,
             ':parcial' => isset($datos['parcial']) && $datos['parcial'] === '1' ? 1 : 0,
             ':cerrado' => isset($datos['parcial']) && $datos['parcial'] === '1' ? 0 : 1,
             ':id' => $id,

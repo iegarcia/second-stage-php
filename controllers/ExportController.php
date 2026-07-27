@@ -26,6 +26,7 @@ const TABLAS_PERMITIDAS = [
         'mencion_ia_justificacion',
         'mencion_ia_puntaje',
         'comentarios',
+        'aceptacion_reglamento',
         'creado_el',
         'modificado_el',
     ],
@@ -58,6 +59,7 @@ const TABLAS_PERMITIDAS = [
         'factor_verificacion',
         'puntaje_total',
         'comentarios',
+        'aceptacion_reglamento',
         'creado_el',
         'modificado_el',
     ],
@@ -76,6 +78,7 @@ const TABLAS_PERMITIDAS = [
         'bases_elaboracion',
         'puntaje_total',
         'comentarios',
+        'aceptacion_reglamento',
         'creado_el',
         'modificado_el',
     ],
@@ -84,10 +87,16 @@ const TABLAS_PERMITIDAS = [
 /**
  * Exporta el ranking de categorías a un archivo PDF
  * Solo incluye el ganador (propuesta con mayor puntaje) por categoría
- * Replica la lógica del sistema original (React)
+ * Solo accesible para admin. Replica la lógica del sistema original (React)
  */
 function exportarRankingPDF()
 {
+    if (! isAdmin()) {
+        http_response_code(403);
+        echo '403 - Acceso denegado';
+        exit;
+    }
+
     $ranking = obtenerRankingPorCategoria();
 
     if (empty($ranking)) {

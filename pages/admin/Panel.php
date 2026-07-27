@@ -61,7 +61,7 @@ if ($flash) {
                 </button>
                 <ul class="dropdown-menu" aria-labelledby="dropdownSetup">
                     <li>
-                        <a class="dropdown-item" href="<?php echo BASE_URL; ?>database/setup.php?accion=crear&redirect=panel">
+                        <a class="dropdown-item" href="<?php echo BASE_URL; ?>crear-estructura">
                             Crear estructura base de datos
                         </a>
                     </li>

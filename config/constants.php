@@ -6,12 +6,14 @@
  * Roles de usuario
  */
 
-// BASE_URL definida aquí para que esté disponible desde cualquier entrada (index.php o scripts directos)
+// BASE_URL detectada automáticamente desde la ruta del script.
+// Funciona en cualquier subcarpeta del hosting sin necesidad de hardcodear el nombre.
 if (!defined('BASE_URL')) {
-    define('BASE_URL', '/second-stage-php/');
+    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
+    define('BASE_URL', rtrim($scriptDir, '/') . '/');
 }
 if (!defined('BASE_PATH')) {
-    define('BASE_PATH', dirname(__DIR__) . '/');
+    define('BASE_PATH', str_replace('\\', '/', dirname(__DIR__) . '/'));
 }
 
 define('ROLE_ADMIN', 0);

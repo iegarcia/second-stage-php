@@ -16,11 +16,11 @@ if (!isset($toggleId)) {
 <div class="accordion mt-4" id="accordionLoadedPeople">
     <div class="accordion-item">
         <h2 class="accordion-header" id="headingLoadedPeople">
-            <button class="accordion-button <?php echo $collapsed ?? true ? '' : ''; ?>"
+            <button class="accordion-button collapsed"
                     type="button"
                     data-bs-toggle="collapse"
                     data-bs-target="#collapseLoadedPeople"
-                    aria-expanded="true"
+                    aria-expanded="false"
                     aria-controls="collapseLoadedPeople">
                 Personas cargadas (<?php echo count($usuarios); ?>)
             </button>

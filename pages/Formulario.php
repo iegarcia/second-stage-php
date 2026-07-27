@@ -249,7 +249,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
             <?php
             $titulo = $mensajeExito === 'enviado' ? '¡Evaluación cerrada!' : 'Borrador guardado';
             $icono  = $mensajeExito === 'enviado' ? 'success' : 'info';
-            showMessage($titulo, $icono);
+            showMessage($titulo, $icono, BASE_URL);
             ?>
         <?php endif; ?>
 

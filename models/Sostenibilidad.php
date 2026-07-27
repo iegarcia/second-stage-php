@@ -81,13 +81,13 @@ class Sostenibilidad
             alineado_ods, desempeno_economico, desempeno_ambiental, desempeno_social,
             sistema_gobernanza, relacion_variables_economicas, factor_equilibrio,
             factor_comparabilidad, factor_precision, factor_periodicidad, factor_claridad,
-            factor_verificacion, puntaje_total, comentarios, parcial, cerrado
+            factor_verificacion, puntaje_total, comentarios, aceptacion_reglamento, parcial, cerrado
         ) VALUES (
             :persona, :reporte, :juez, :categoria,
             :carta, :uso, :aplicacion, :metodologia, :valores, :compromisos,
             :politica, :grupos, :dialogo, :ods, :economico, :ambiental, :social,
             :gobernanza, :relacion, :equilibrio, :comparabilidad, :precision,
-            :periodicidad, :claridad, :verificacion, :total, :comentarios, :parcial, :cerrado
+            :periodicidad, :claridad, :verificacion, :total, :comentarios, :aceptacion_reglamento, :parcial, :cerrado
         )";
 
         $params = $this->construirParametrosInsert($datos);
@@ -128,6 +128,7 @@ class Sostenibilidad
             factor_verificacion = :verificacion,
             puntaje_total = :total,
             comentarios = :comentarios,
+            aceptacion_reglamento = :aceptacion_reglamento,
             parcial = :parcial,
             cerrado = :cerrado
             WHERE id = :id";
@@ -176,6 +177,7 @@ class Sostenibilidad
             ':juez'        => $datos['juez'] ?? '',
             ':categoria'   => $datos['categoria'] ?? '',
             ':comentarios' => $datos['comentarios'] ?? '',
+            ':aceptacion_reglamento' => !empty($datos['aceptacion_reglamento']) ? 1 : 0,
             ':parcial'     => isset($datos['parcial']) && $datos['parcial'] === '1' ? 1 : 0,
             ':cerrado'     => isset($datos['parcial']) && $datos['parcial'] === '1' ? 0 : 1,
             ':total'       => 0,
@@ -228,6 +230,7 @@ class Sostenibilidad
 
         $params = [
             ':comentarios' => $datos['comentarios'] ?? '',
+            ':aceptacion_reglamento' => !empty($datos['aceptacion_reglamento']) ? 1 : 0,
             ':parcial'     => isset($datos['parcial']) && $datos['parcial'] === '1' ? 1 : 0,
             ':cerrado'     => isset($datos['parcial']) && $datos['parcial'] === '1' ? 0 : 1,
             ':total'       => 0,
