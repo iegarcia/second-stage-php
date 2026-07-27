@@ -1,4 +1,8 @@
 <?php
+/**
+ * Incluye el script de SweetAlert2 en el <head> solo una vez por request.
+ * Usa static flag para evitar duplicados si se llama múltiples veces.
+ */
 function includeSweetAlert()
 {
     static $included = false;
@@ -11,6 +15,14 @@ function includeSweetAlert()
     $included = true;
 }
 
+/**
+ * Muestra un mensaje tipo SweetAlert2 con redirección opcional al cerrar.
+ *
+ * @param string      $text        Texto del mensaje.
+ * @param string      $icon        Icono de SweetAlert ('success', 'error', 'warning', 'info').
+ * @param string|null $redirectUrl URL a redirigir al cerrar (null = BASE_URL).
+ * @param int         $delayMs     Milisegundos antes de cerrar automáticamente (default 1500).
+ */
 function showMessage($text, $icon, $redirectUrl = null, $delayMs = 1500)
 {
     includeSweetAlert();

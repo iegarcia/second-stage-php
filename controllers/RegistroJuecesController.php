@@ -4,6 +4,12 @@ require_once __DIR__ . '/../components/AuthHelper.php';
 require_once __DIR__ . '/../helpers/functions.php';
 require_once __DIR__ . '/../services/EmailService.php';
 
+/**
+ * Enruta la acción del formulario de alta/edición de usuarios al handler correspondiente.
+ *
+ * @param array $postData Datos del formulario ($_POST).
+ * @return array Resultado con 'success' bool y 'message' string.
+ */
 function procesarRegistroUsuario($postData)
 {
     $action = $postData['action'] ?? '';
@@ -39,6 +45,12 @@ function setFlash($type, $message)
     ];
 }
 
+/**
+ * Crea un usuario en la BD, valida datos y envía mail de credenciales (si no es admin).
+ *
+ * @param array $postData Datos del formulario (nombre, email, password, rol, categorias).
+ * @return array Resultado con 'success' bool y 'message' string.
+ */
 function crearUsuario($postData)
 {
     $nombre      = trim($postData['nombre'] ?? '');
@@ -82,6 +94,15 @@ function crearUsuario($postData)
     return ['success' => true, 'message' => 'Usuario creado correctamente.'];
 }
 
+/**
+ * Actualiza los datos de un usuario existente en la BD.
+ *
+ * Si se marca "reenviar_mail", obtiene la contraseña actual (desencriptada)
+ * y reenvía el mail de credenciales.
+ *
+ * @param array $postData Datos del formulario (id, nombre, email, rol, categorias).
+ * @return array Resultado con 'success' bool y 'message' string.
+ */
 function actualizarUsuario($postData)
 {
     $id         = (int) ($postData['id'] ?? 0);
@@ -139,6 +160,12 @@ function actualizarUsuario($postData)
     return ['success' => true, 'message' => 'Usuario modificado correctamente.'];
 }
 
+/**
+ * Elimina un usuario de la BD por ID.
+ *
+ * @param array $postData Datos del formulario (id).
+ * @return array Resultado con 'success' bool y 'message' string.
+ */
 function eliminarUsuario($postData)
 {
     $id = (int) ($postData['id'] ?? 0);
@@ -157,6 +184,12 @@ function eliminarUsuario($postData)
     return ['success' => true, 'message' => 'Usuario eliminado correctamente.'];
 }
 
+/**
+ * Resetea la contraseña de un usuario (cifrado reversible con sodium).
+ *
+ * @param array $postData Datos del formulario (id, password).
+ * @return array Resultado con 'success' bool y 'message' string.
+ */
 function resetearPassword($postData)
 {
     $id       = (int) ($postData['id'] ?? 0);

@@ -2,6 +2,13 @@
 // services/db.php
 // Conexión a base de datos MySQL usando variables de entorno
 
+/**
+ * Obtiene el valor de una variable del archivo .env (cargado una vez).
+ *
+ * @param string     $key     Nombre de la variable.
+ * @param mixed|null $default Valor por defecto si no existe.
+ * @return mixed|null Valor de la variable o $default.
+ */
 function env($key, $default = null)
 {
     static $env = null;

@@ -12,6 +12,14 @@ class Formulario {
         $this->pdo = $pdo;
     }
 
+    /**
+     * Busca una evaluación existente por persona, iniciativa y juez.
+     *
+     * @param string $persona   Nombre del postulante.
+     * @param string $iniciativa Nombre de la iniciativa.
+     * @param string $juez      Nombre del juez.
+     * @return array|false Fila de la BD o false si no existe.
+     */
     public function obtenerPorClave($persona, $iniciativa, $juez) {
         $sql = "SELECT * FROM wp_second_stage_formulario 
                 WHERE persona_empresa_organizacion = :persona 
@@ -29,6 +37,15 @@ class Formulario {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Guarda (inserta o actualiza) una evaluación de formulario.
+     *
+     * Si ya existe un registro para la misma clave (persona + iniciativa + juez),
+     * actualiza; si no, inserta uno nuevo.
+     *
+     * @param array $datos Datos del formulario con todas las columnas.
+     * @return bool True si se guardó correctamente.
+     */
     public function guardar($datos) {
         $existente = $this->obtenerPorClave(
             $datos['persona_empresa_organizacion'],
@@ -43,6 +60,12 @@ class Formulario {
         }
     }
 
+    /**
+     * Inserta una nueva fila en la tabla formulario.
+     *
+     * @param array $datos Datos del formulario.
+     * @return bool True si se insertó correctamente.
+     */
     private function insertar($datos) {
         $sql = "INSERT INTO wp_second_stage_formulario (
             persona_empresa_organizacion, iniciativa, juez, categoria,
@@ -68,6 +91,13 @@ class Formulario {
         return $stmt->execute($this->mapearDatosInsert($datos));
     }
 
+    /**
+     * Actualiza una fila existente en la tabla formulario por ID.
+     *
+     * @param array $datos Datos del formulario.
+     * @param int   $id    ID de la fila a actualizar.
+     * @return bool True si se actualizó correctamente.
+     */
     private function actualizar($datos, $id) {
         $sql = "UPDATE wp_second_stage_formulario SET
             puntaje_iniciativa_general = :puntaje_iniciativa_general,
@@ -94,6 +124,13 @@ class Formulario {
         return $stmt->execute($datosMapeados);
     }
 
+    /**
+     * Convierte el array de datos en parámetros PDO con prefijo ':' para INSERT.
+     * Normaliza parcial/cerrado a enteros.
+     *
+     * @param array $datos Datos del formulario.
+     * @return array Parámetros con prefijo ':' para PDO.
+     */
     private function mapearDatosInsert($datos) {
         return array(
             ':persona_empresa_organizacion' => $datos['persona_empresa_organizacion'],
@@ -118,6 +155,13 @@ class Formulario {
         );
     }
 
+    /**
+     * Convierte el array de datos en parámetros PDO con prefijo ':' para UPDATE.
+     * Normaliza parcial/cerrado a enteros.
+     *
+     * @param array $datos Datos del formulario.
+     * @return array Parámetros con prefijo ':' para PDO.
+     */
     private function mapearDatosUpdate($datos) {
         return array(
             ':puntaje_iniciativa_general' => $datos['puntaje_iniciativa_general'],

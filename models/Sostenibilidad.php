@@ -15,6 +15,14 @@ class Sostenibilidad
         $this->pdo = $pdo;
     }
 
+    /**
+     * Busca una evaluación de sostenibilidad por persona, reporte y juez.
+     *
+     * @param string $persona Nombre del postulante.
+     * @param string $reporte Nombre del reporte/año.
+     * @param string $juez    Nombre del juez.
+     * @return array|false Fila de la BD o false si no existe.
+     */
     public function obtenerPorNombreYJuez($persona, $reporte, $juez)
     {
         $sql = "SELECT * FROM wp_second_stage_sostenibilidad
@@ -33,6 +41,15 @@ class Sostenibilidad
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Guarda (inserta o actualiza) una evaluación de sostenibilidad.
+     *
+     * Si ya existe un registro para la misma clave (persona + reporte + juez),
+     * actualiza; si no, inserta uno nuevo.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @return bool True si se guardó correctamente.
+     */
     public function guardar($datos)
     {
         $existente = $this->obtenerPorNombreYJuez(
@@ -48,6 +65,12 @@ class Sostenibilidad
         }
     }
 
+    /**
+     * Inserta una nueva fila en la tabla sostenibilidad.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @return bool True si se insertó correctamente.
+     */
     private function insertar($datos)
     {
         $sql = "INSERT INTO wp_second_stage_sostenibilidad (
@@ -72,6 +95,13 @@ class Sostenibilidad
         return $stmt->execute($params);
     }
 
+    /**
+     * Actualiza una fila existente en la tabla sostenibilidad por ID.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @param int   $id    ID de la fila a actualizar.
+     * @return bool True si se actualizó correctamente.
+     */
     private function actualizar($datos, $id)
     {
         $sql = "UPDATE wp_second_stage_sostenibilidad SET
@@ -107,6 +137,13 @@ class Sostenibilidad
         return $stmt->execute($params);
     }
 
+    /**
+     * Construye el array de parámetros con prefijo ':' para INSERT.
+     * Mapea los nombres largos de columnas a alias cortos y calcula el puntaje total.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @return array Parámetros para PDO.
+     */
     private function construirParametrosInsert($datos)
     {
         $camposMapeo = [
@@ -154,6 +191,15 @@ class Sostenibilidad
         return $params;
     }
 
+    /**
+     * Construye el array de parámetros con prefijo ':' para UPDATE.
+     * Mapea los nombres largos de columnas a alias cortos y calcula el puntaje total.
+     * Incluye el parámetro ':id'.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @param int   $id    ID de la fila a actualizar.
+     * @return array Parámetros para PDO.
+     */
     private function construirParametrosUpdate($datos, $id)
     {
         $camposMapeo = [

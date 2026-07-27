@@ -8,6 +8,15 @@ if (shouldCheckData()) {
     getData();
 }
 
+/**
+ * Obtiene los datos de un postulante de sostenibilidad desde sesión y la evaluación guardada en DB.
+ *
+ * Busca en $_SESSION["sustainability_reports"] por entry_id, arma el nombre
+ * "persona - empresa" y consulta la evaluación existente en la tabla sostenibilidad.
+ *
+ * @param int|string $id Entry ID del postulante (WordPress).
+ * @return array|null Datos del postulante + evaluación guardada, o null si no existe.
+ */
 function getSostenibilidadData($id)
 {
     $sostenibilidad = $_SESSION["sustainability_reports"] ?? [];
@@ -42,12 +51,25 @@ function getSostenibilidadData($id)
     ];
 }
 
+/**
+ * Factoría que retorna una instancia del modelo Sostenibilidad con el PDO global.
+ *
+ * @return Sostenibilidad
+ */
 function getSostenibilidadModel()
 {
     global $pdo;
     return new Sostenibilidad($pdo);
 }
 
+/**
+ * Procesa el POST del formulario de evaluación de Sostenibilidad.
+ *
+ * Delega en procesarEvaluacion() (helpers/functions.php) con el modelo correspondiente.
+ *
+ * @param array $formData Datos del formulario ($_POST).
+ * @return array Resultado con 'success' bool y 'message' string.
+ */
 function procesarSostenibilidad($formData)
 {
     $modelo = getSostenibilidadModel();

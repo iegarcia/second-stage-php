@@ -102,6 +102,15 @@ function obtenerEstadoEvaluacion($inscripcion)
     }
 }
 
+/**
+ * Filtra las inscripciones según el rol y las categorías del usuario logueado.
+ *
+ * - ADMIN: ve todo.
+ * - AUDITOR: ve solo evaluaciones con estado 'Evaluado'.
+ * - JUEZ: ve solo las categorías asignadas en $_SESSION['user']['categories'].
+ *
+ * @return array Lista de inscripciones filtrada.
+ */
 function getDataByCategory()
 {
     $data = $_SESSION['inscriptions'];

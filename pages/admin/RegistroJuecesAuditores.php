@@ -38,6 +38,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Si hubo error, mostrar mensaje inline (no redirigir)
 }
 
+/**
+ * Traduce el rol numérico a su nombre legible.
+ *
+ * @param int $rol ROLE_ADMIN (0), ROLE_JUEZ (1) o ROLE_AUDITOR (2).
+ * @return string 'Admin', 'Juez', 'Auditor' o 'Desconocido'.
+ */
 function nombreRol($rol)
 {
     switch ($rol) {

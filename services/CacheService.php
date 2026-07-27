@@ -1,21 +1,44 @@
 <?php
 
+/**
+ * Retorna la ruta absoluta al directorio cache/.
+ *
+ * @return string Ruta del directorio de cache.
+ */
 function getAttendeesCacheDir()
 {
     return __DIR__ . '/../cache';
 }
 
+/**
+ * Retorna la ruta a un archivo de cache (o meta.json si tipo es null).
+ *
+ * @param string|null $tipo 'inscriptions', 'second_forms', etc., o null para meta.
+ * @return string Ruta completa al archivo.
+ */
 function getAttendeesCachePath($tipo = null)
 {
     $name = $tipo === null ? 'meta.json' : $tipo . '.json';
     return getAttendeesCacheDir() . '/' . $name;
 }
 
+/**
+ * Indica si un tipo de cache usa compresión gzip.
+ *
+ * @param string $tipo Tipo de cache.
+ * @return bool True si se comprime con gzip.
+ */
 function attendeesUsesGzip($tipo)
 {
     return $tipo === 'second_forms';
 }
 
+/**
+ * Resuelve la ruta real del archivo de cache, probando primero .json y luego .json.gz.
+ *
+ * @param string $tipo Tipo de cache.
+ * @return array [ruta, bool: es_gzip].
+ */
 function resolveCacheFile($tipo)
 {
     $base = getAttendeesCachePath($tipo);
@@ -34,6 +57,12 @@ function resolveCacheFile($tipo)
     return [$base, false];
 }
 
+/**
+ * Carga datos desde un archivo de cache (descomprime gzip si corresponde).
+ *
+ * @param string $tipo Tipo de cache ('inscriptions', 'second_forms', etc.).
+ * @return array|null Array con 'data' y 'meta', o null si no existe o falla.
+ */
 function loadAttendeesCache($tipo)
 {
     if (!in_array($tipo, ['inscriptions', 'second_forms', 'integrated_reports', 'sustainability_reports'], true)) {
@@ -62,6 +91,16 @@ function loadAttendeesCache($tipo)
     return json_decode($raw, true);
 }
 
+/**
+ * Guarda datos en cache, con compresión gzip opcional para second_forms.
+ * Limpia el archivo plano si existe al migrar a .gz y viceversa.
+ * Usa writeWithLock() para escritura atómica con flock.
+ *
+ * @param string     $tipo Tipo de cache.
+ * @param mixed      $data Datos a guardar.
+ * @param array|null $meta Metadatos adicionales a incluir en el payload.
+ * @return bool True si se guardó correctamente.
+ */
 function saveAttendeesCache($tipo, $data, $meta = null)
 {
     if (!in_array($tipo, ['inscriptions', 'second_forms', 'integrated_reports', 'sustainability_reports'], true)) {
@@ -99,6 +138,11 @@ function saveAttendeesCache($tipo, $data, $meta = null)
     return writeWithLock($path, $contents);
 }
 
+/**
+ * Carga el archivo meta.json con fingerprint y timestamp de la última descarga.
+ *
+ * @return array|null Array con 'fingerprint', 'fetched_at', 'count' o null si no existe.
+ */
 function loadAttendeesMeta()
 {
     $path = getAttendeesCachePath();
@@ -116,6 +160,12 @@ function loadAttendeesMeta()
     return json_decode($contents, true);
 }
 
+/**
+ * Guarda el archivo meta.json con el fingerprint y timestamp actual.
+ *
+ * @param array $meta Datos del meta (fingerprint, fetched_at, count).
+ * @return bool True si se guardó correctamente.
+ */
 function saveAttendeesMeta(array $meta)
 {
     $contents = json_encode($meta, JSON_UNESCAPED_UNICODE);
@@ -127,6 +177,12 @@ function saveAttendeesMeta(array $meta)
     return writeWithLock(getAttendeesCachePath(), $contents);
 }
 
+/**
+ * Elimina archivos de cache. Si tipo es null, borra todos los archivos conocidos.
+ * Si tipo está especificado, borra ese archivo (y su .gz si aplica).
+ *
+ * @param string|null $tipo Tipo de cache a eliminar, o null para todos.
+ */
 function deleteAttendeesCache($tipo = null)
 {
     if ($tipo === null) {
@@ -151,11 +207,25 @@ function deleteAttendeesCache($tipo = null)
     }
 }
 
+/**
+ * Genera un md5 del raw data de la API para detectar cambios (cache busting).
+ *
+ * @param array $rawApiData Datos crudos de la API.
+ * @return string MD5 hash.
+ */
 function attendeesFingerprint(array $rawApiData)
 {
     return md5(json_encode($rawApiData, JSON_UNESCAPED_UNICODE));
 }
 
+/**
+ * Escribe contenido a un archivo con bloqueo exclusivo (flock LOCK_EX).
+ * Trunca el archivo primero para evitar datos residuales.
+ *
+ * @param string $path     Ruta al archivo.
+ * @param string $contents Contenido a escribir.
+ * @return bool True si se escribió correctamente.
+ */
 function writeWithLock($path, $contents)
 {
     $handle = @fopen($path, 'c+');

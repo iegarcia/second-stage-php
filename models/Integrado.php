@@ -15,6 +15,14 @@ class Integrado
         $this->pdo = $pdo;
     }
 
+    /**
+     * Busca una evaluación de reporte integrado por persona, reporte y juez.
+     *
+     * @param string $persona Nombre del postulante.
+     * @param string $reporte Nombre del reporte/año.
+     * @param string $juez    Nombre del juez.
+     * @return array|false Fila de la BD o false si no existe.
+     */
     public function obtenerPorClave($persona, $reporte, $juez)
     {
         $sql = "SELECT * FROM wp_second_stage_integrado 
@@ -33,6 +41,15 @@ class Integrado
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Guarda (inserta o actualiza) una evaluación de reporte integrado.
+     *
+     * Si ya existe un registro para la misma clave (persona + reporte + juez),
+     * actualiza; si no, inserta uno nuevo.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @return bool True si se guardó correctamente.
+     */
     public function guardar($datos)
     {
         $existente = $this->obtenerPorClave(
@@ -48,6 +65,12 @@ class Integrado
         }
     }
 
+    /**
+     * Inserta una nueva fila en la tabla integrado.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @return bool True si se insertó correctamente.
+     */
     private function insertar($datos)
     {
         $sql = "INSERT INTO wp_second_stage_integrado (
@@ -66,6 +89,13 @@ class Integrado
         return $stmt->execute($this->construirParametrosInsert($datos));
     }
 
+    /**
+     * Actualiza una fila existente en la tabla integrado por ID.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @param int   $id    ID de la fila a actualizar.
+     * @return bool True si se actualizó correctamente.
+     */
     private function actualizar($datos, $id)
     {
         $sql = "UPDATE wp_second_stage_integrado SET
@@ -88,6 +118,13 @@ class Integrado
         return $stmt->execute($datosMapeados);
     }
 
+    /**
+     * Construye el array de parámetros con prefijo ':' para INSERT.
+     * Deriva alias de columna tomando el prefijo antes del primer '_'.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @return array Parámetros para PDO.
+     */
     private function construirParametrosInsert($datos)
     {
         $campos = array(
@@ -122,6 +159,15 @@ class Integrado
         return $params;
     }
 
+    /**
+     * Construye el array de parámetros con prefijo ':' para UPDATE.
+     * Deriva alias de columna tomando el prefijo antes del primer '_'.
+     * Incluye el parámetro ':id'.
+     *
+     * @param array $datos Datos de la evaluación.
+     * @param int   $id    ID de la fila a actualizar.
+     * @return array Parámetros para PDO.
+     */
     private function construirParametrosUpdate($datos, $id)
     {
         $campos = array(

@@ -10,6 +10,13 @@ function shouldCheckData()
     return (time() - $lastCheck) > ATTENDEES_CHECK_TTL;
 }
 
+/**
+ * Obtiene los datos de la API de WordPress y los procesa en sesión.
+ *
+ * Si el cache por fingerprint coincide, restaura desde archivos sin llamar a la API.
+ * Si pasó el TTL (5 min) o el fingerprint cambió, descarga y procesa todo de nuevo.
+ * Puebla $_SESSION con: inscriptions, second_forms, integrated_reports, sustainability_reports.
+ */
 function getData()
 {
     if (! shouldCheckData() && isset($_SESSION['attendees_checked_at'])) {
@@ -61,6 +68,11 @@ function getData()
     ]);
 }
 
+/**
+ * Restaura las 4 claves de sesión desde los archivos de cache.
+ *
+ * Cada tipo se carga con loadAttendeesCache(); si falta se deja array vacío.
+ */
 function restoreFromCache()
 {
     $types = ['inscriptions', 'second_forms', 'integrated_reports', 'sustainability_reports'];
@@ -76,6 +88,15 @@ function restoreFromCache()
     }
 }
 
+/**
+ * Filtra los elementos cuyo form_id no está en la lista de formularios conocidos.
+ *
+ * Los formularios excluidos son: inscripciones, integrado, sostenibilidad e innovación.
+ * Lo que queda son "second forms" (otros formularios del sitio que no usamos).
+ *
+ * @param array $data Raw data de la API.
+ * @return array Elementos con form_id fuera de la lista de excluidos.
+ */
 function getSecondForms(array $data)
 {
     $excludedForms = [FORM_INSCRIPCIONES, REPORTE_INTEGRADO, REPORTE_SOSTENIBILIDAD, REPORTE_INNOVACION];
@@ -85,6 +106,13 @@ function getSecondForms(array $data)
     });
 }
 
+/**
+ * Filtra el raw data de la API por un form_id específico.
+ *
+ * @param int|string $id   Form ID a filtrar.
+ * @param array      $data Raw data de la API.
+ * @return array Elementos cuyo form_id coincide.
+ */
 function filterByForm($id, array $data)
 {
     return array_filter($data, function ($a) use ($id) {
@@ -92,6 +120,16 @@ function filterByForm($id, array $data)
     });
 }
 
+/**
+ * Procesa las inscripciones desde el raw data de la API.
+ *
+ * Filtra por FORM_INSCRIPCIONES, decodifica el JSON de fields y
+ * devuelve un array limpio con id, form_id, name, email, company, initiative, category.
+ * Ordena alfabéticamente por name.
+ *
+ * @param array $data Raw data de la API.
+ * @return array Lista limpiada y ordenada de inscripciones.
+ */
 function getInscriptions(array $data)
 {
     $inscriptions        = filterByForm(FORM_INSCRIPCIONES, $data);
@@ -116,6 +154,16 @@ function getInscriptions(array $data)
     return $cleanedInscriptions;
 }
 
+/**
+ * Procesa los reportes (sostenibilidad/integrado) desde el raw data de la API.
+ *
+ * Filtra por formId, decodifica el JSON de fields y devuelve un array limpio
+ * con id, name, email, company, report, category, report_url, report_ddjj.
+ *
+ * @param int|string $formId Form ID del reporte (REPORTE_SOSTENIBILIDAD o REPORTE_INTEGRADO).
+ * @param array      $data   Raw data de la API.
+ * @return array Lista limpiada de reportes.
+ */
 function getReportsData($formId, array $data)
 {
     $reports        = filterByForm($formId, $data);

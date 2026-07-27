@@ -7,6 +7,15 @@ if (shouldCheckData()) {
     getData();
 }
 
+/**
+ * Busca un "second form" asociado a un inscripto dentro de la sesión.
+ *
+ * Recorre $_SESSION["second_forms"] y compara si el JSON serializado del campo
+ * 'fields' contiene tanto el email como la categoría del inscripto.
+ *
+ * @param array $attendeeDetails Datos del inscripto (email, category, etc.).
+ * @return array|null El primer second form que coincide, o null si no hay.
+ */
 function searchSecondForm($attendeeDetails)
 {
     $proposals = $_SESSION["second_forms"];
@@ -33,6 +42,15 @@ function searchSecondForm($attendeeDetails)
     return reset($filter);
 }
 
+/**
+ * Busca el reporte (integrado o sostenibilidad) de un inscripto en sesión.
+ *
+ * Según la categoría elige $_SESSION["integrated_reports"] o
+ * $_SESSION["sustainability_reports"] y filtra por email.
+ *
+ * @param array $attendeeDetails Datos del inscripto (email, category).
+ * @return array|null El reporte que coincide, o null si no hay.
+ */
 function searchReportsData($attendeeDetails)
 {
     $integrated = $_SESSION["integrated_reports"];
@@ -59,6 +77,17 @@ function searchReportsData($attendeeDetails)
     return reset($filter);
 }
 
+/**
+ * Parsea el JSON de fields de un second form a un array estructurado.
+ *
+ * Separa por claves numéricas, asigna los primeros N campos a metadatos
+ * (name, company, email, category, initiative) y el resto a question_N_title / question_N_value.
+ * Filtra campos vacíos, type=html y type=divider.
+ *
+ * @param string $data            El JSON crudo del campo 'fields'.
+ * @param int    $inicioPreguntas Cantidad de campos iniciales reservados para metadata (default 5).
+ * @return array Array con metadatos y preguntas.
+ */
 function formatData($data, $inicioPreguntas = 5)
 {
     // Expresión regular para detectar claves numéricas ("0":, "1":, etc.)
@@ -125,11 +154,23 @@ function formatData($data, $inicioPreguntas = 5)
     return $resultado;
 }
 
+/**
+ * Determina si un inscripto pertenece a una categoría de reporte.
+ *
+ * @param array $value Datos del inscripto (debe tener clave 'category').
+ * @return bool True si category contiene "Reporte".
+ */
 function isReport($value)
 {
     return strpos($value["category"], "Reporte") !== false;
 }
 
+/**
+ * Verifica si un texto es una URL válida.
+ *
+ * @param string $texto Texto a evaluar.
+ * @return bool True si es una URL válida.
+ */
 function esLink($texto)
 {
     $texto = trim($texto);

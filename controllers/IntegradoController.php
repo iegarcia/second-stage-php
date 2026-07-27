@@ -9,6 +9,15 @@ if (shouldCheckData()) {
     getData();
 }
 
+/**
+ * Obtiene los datos de un postulante de Reporte Integrado desde sesión y la evaluación guardada en DB.
+ *
+ * Busca en $_SESSION["integrated_reports"] por entry_id, arma el nombre
+ * "persona - empresa" y consulta la evaluación existente en la tabla integrado.
+ *
+ * @param int|string $id Entry ID del postulante (WordPress).
+ * @return array Datos del postulante + evaluación guardada (o placeholders si no existe).
+ */
 function getIntegradoData($id)
 {
     $integrados = $_SESSION["integrated_reports"] ?? [];
@@ -52,12 +61,25 @@ function getIntegradoData($id)
     ];
 }
 
+/**
+ * Factoría que retorna una instancia del modelo Integrado con el PDO global.
+ *
+ * @return Integrado
+ */
 function getIntegradoModel()
 {
     global $pdo;
     return new Integrado($pdo);
 }
 
+/**
+ * Procesa el POST del formulario de evaluación de Reporte Integrado.
+ *
+ * Delega en procesarEvaluacion() (helpers/functions.php) con el modelo correspondiente.
+ *
+ * @param array $formData Datos del formulario ($_POST).
+ * @return array Resultado con 'success' bool y 'message' string.
+ */
 function procesarIntegrado($formData)
 {
     $modelo = getIntegradoModel();

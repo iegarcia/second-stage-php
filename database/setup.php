@@ -21,6 +21,11 @@ require_once __DIR__ . '/../config/constants.php';
 
 define('DB_PREFIX', 'wp_second_stage_');
 
+/**
+ * Elimina las 3 tablas de evaluación (formulario, sostenibilidad, integrado).
+ * Preserva la tabla usuarios. Solo accesible para admin.
+ * Redirige al panel con flash message.
+ */
 function ejecutarDropEval()
 {
     if (!isAdmin()) {
