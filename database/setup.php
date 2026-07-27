@@ -225,7 +225,7 @@ try {
                 bases_elaboracion TINYINT DEFAULT 0,
                 puntaje_total TINYINT DEFAULT 0,
                 comentarios TEXT,
-                condiciones TINYINT(1) DEFAULT 0,
+                parcial TINYINT(1) DEFAULT 0,
                 cerrado TINYINT(1) DEFAULT 0,
                 creado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 modificado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
