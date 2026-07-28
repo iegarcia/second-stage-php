@@ -253,9 +253,16 @@ function exportarBackupCSV($tabla)
  * Empaqueta los CSVs de todas las tablas permitidas en un ZIP.
  * Solo accesible para admin. Descarga directa.
  */
+/**
+ * Genera el ZIP con CSVs de las tablas de evaluación.
+ * Solo admin y auditor pueden descargar (juez no ve botón).
+ * Auditor no recibe `usuarios.csv` (data personal: emails, roles).
+ *
+ * @return void Descarga el ZIP o termina con 403/500.
+ */
 function exportarBackupZIP()
 {
-    if (! isAdmin()) {
+    if (! isAdmin() && ! isAuditor()) {
         http_response_code(403);
         echo '403 - Acceso denegado';
         exit;
@@ -263,7 +270,13 @@ function exportarBackupZIP()
 
     $archivos = [];
 
-    foreach (TABLAS_PERMITIDAS as $tabla => $columnas) {
+    // Auditor no recibe `usuarios` (data personal: emails, roles, categorías)
+    $tablasPermitidas = TABLAS_PERMITIDAS;
+    if (! isAdmin()) {
+        unset($tablasPermitidas['usuarios']);
+    }
+
+    foreach ($tablasPermitidas as $tabla => $columnas) {
         $ruta = generarCSV($tabla, $columnas);
         if ($ruta !== null) {
             $archivos[$tabla . '.csv'] = $ruta;

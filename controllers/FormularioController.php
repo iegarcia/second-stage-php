@@ -136,7 +136,7 @@ function getDatosGuardados($persona, $iniciativa, $juez)
  *   - juez, persona_empresa_organizacion, iniciativa, categoría, etc.
  * @return array Array con keys:
  *   - success: bool, true si se guardó correctamente
- *   - tipo: string, mensaje a mostrar ('Datos guardados para mas tarde' | 'Evaluación cerrada')
+ *   - tipo: string, mensaje a mostrar ('Borrador guardado' | 'Evaluación cerrada')
  */
 function procesarFormulario($formData)
 {

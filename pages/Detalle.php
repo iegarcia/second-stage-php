@@ -1,5 +1,6 @@
 <?php
     require_once __DIR__ . '/../controllers/DetalleController.php';
+    require_once __DIR__ . '/../components/AuthHelper.php';
 
     $inscriptions = $_SESSION["inscriptions"];
 
@@ -181,7 +182,7 @@
         <a href="<?php echo BASE_URL ?>" class="btn btn-primary mb-5">Volver</a>
         <a href="<?php echo $evalUrl ?>">
             <button class="btn btn-success mb-5" id="evaluar" <?php echo $secondForm ? '' : 'disabled' ?>>
-                Evaluar
+                <?php echo isAuditor() ? 'Auditar' : 'Evaluar'; ?>
             </button>
         </a>
     <?php else: ?>

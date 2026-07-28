@@ -3,6 +3,7 @@
 require_once __DIR__ . "/ApiController.php";
 require_once __DIR__ . "/DetalleController.php";
 require_once __DIR__ . "/../models/Usuario.php";
+require_once __DIR__ . "/../config/constants.php";
 
 if (shouldCheckData()) {
     getData();
@@ -33,7 +34,7 @@ function esAptoEvaluacion($inscripcion)
  * Busca en la BD si existe evaluación guardada para este inscripto + juez
  *
  * @param array $inscripcion Datos del inscripto
- * @return string 'Nuevo', 'En proceso', o 'Evaluado'
+ * @return string 'Habilitado', 'En proceso', o 'Cerrada'
  */
 function obtenerEstadoEvaluacion($inscripcion)
 {
@@ -63,7 +64,7 @@ function obtenerEstadoEvaluacion($inscripcion)
     }
 
     if (! $tabla) {
-        return 'Nuevo';
+        return ESTADO_NUEVO;
     }
 
     // Buscar evaluación en BD
@@ -84,21 +85,21 @@ function obtenerEstadoEvaluacion($inscripcion)
         $evaluacion = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (! $evaluacion) {
-            return 'Nuevo';
+            return ESTADO_NUEVO;
         }
 
         if ($evaluacion['cerrado'] == 1) {
-            return 'Evaluado';
+            return ESTADO_EVALUADO;
         }
 
         if ($evaluacion['parcial'] == 1) {
-            return 'En proceso';
+            return ESTADO_EN_PROCESO;
         }
 
-        return 'Nuevo';
+        return ESTADO_NUEVO;
     } catch (PDOException $e) {
         // Tabla no existe (ej: borrada con drop)
-        return 'Nuevo';
+        return ESTADO_NUEVO;
     }
 }
 
@@ -106,7 +107,7 @@ function obtenerEstadoEvaluacion($inscripcion)
  * Filtra las inscripciones según el rol y las categorías del usuario logueado.
  *
  * - ADMIN: ve todo.
- * - AUDITOR: ve solo evaluaciones con estado 'Evaluado'.
+ * - AUDITOR: ve evaluaciones en proceso y cerradas (no habilitadas).
  * - JUEZ: ve solo las categorías asignadas en $_SESSION['user']['categories'].
  *
  * @return array Lista de inscripciones filtrada.
@@ -122,10 +123,11 @@ function getDataByCategory()
         return $data;
     }
 
-    // Si es auditor, muestra todo pero solo evaluaciones cerradas
+    // Si es auditor, muestra evaluaciones en proceso y cerradas
     if ($userRole === ROLE_AUDITOR) {
         return array_filter($data, function ($inscripcion) {
-            return obtenerEstadoEvaluacion($inscripcion) === ESTADO_EVALUADO;
+            $estado = obtenerEstadoEvaluacion($inscripcion);
+            return $estado === ESTADO_EVALUADO || $estado === ESTADO_EN_PROCESO;
         });
     }
 

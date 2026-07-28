@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../controllers/HomeController.php';
+require_once __DIR__ . '/../components/AuthHelper.php';
+require_once __DIR__ . '/../config/constants.php';
 include_once __DIR__ . '/../services/db.php';
 
 // Verificar si hay error en la API
@@ -10,6 +12,9 @@ if (! $apiError) {
 } else {
     $attendees = [];
 }
+
+// Pseudo-backup: admin y auditor ven el botón de export (igual que en React)
+$canExport = isAdmin() || isAuditor();
 ?>
 
 <div class="container">
@@ -36,8 +41,11 @@ if (! $apiError) {
     </div>
     <!-- Condicional para mostrar datos de inscriptions -->
     <div class="table-responsive">
-        <!-- Botón Export si se habilita -->
-        <!-- Aquí iría el código de exportar si 'enable' está activado -->
+        <?php if ($canExport): ?>
+            <a href="<?php echo BASE_URL; ?>exportar-backup" class="btn btn-danger mt-3 mb-3">
+                Exportar datos a excel
+            </a>
+        <?php endif; ?>
         <table class="table table-striped table-bordered table-hover">
             <thead>
                 <tr class="text-center">
@@ -54,15 +62,15 @@ if (! $apiError) {
                     <?php
                     $estado = obtenerEstadoEvaluacion($value);
 
-                    if ($estado === 'Evaluado') {
+                    if ($estado === ESTADO_EVALUADO) {
                         $estadoClase = 'bg-danger';
                         $estadoTexto = 'Cerrada';
-                    } elseif ($estado === 'En proceso') {
+                    } elseif ($estado === ESTADO_EN_PROCESO) {
                         $estadoClase = 'bg-warning';
-                        $estadoTexto = 'En proceso';
+                        $estadoTexto = ESTADO_EN_PROCESO;
                     } else {
                         $estadoClase = 'bg-success';
-                        $estadoTexto = 'Abierta';
+                        $estadoTexto = ESTADO_NUEVO;
                     }
                     ?>
                     <tr>
