@@ -147,12 +147,32 @@
             <?php
                 $contador = 1;
 
+                // Títulos de sección para formularios de primera instancia (no reportes).
+                // Equivalentes a React idx 7, 11, 15, 17 (idx = $contador + 4)
+                $sectionTitles = [];
+                if (! isReport($attendeeDetails)) {
+                    $sectionTitles = [
+                        3  => 'Impacto Ambiental',
+                        7  => 'Impacto Social',
+                        11 => 'Impacto Económico',
+                        13 => 'Marco general de la iniciativa',
+                    ];
+                }
+
                 while (
                     isset($cleanedData["question_{$contador}_title"]) &&
                     isset($cleanedData["question_{$contador}_value"])
                 ):
                     $title = $cleanedData["question_{$contador}_title"];
                     $value = $cleanedData["question_{$contador}_value"];
+
+                    // Mostrar título de sección si corresponde
+                    if (isset($sectionTitles[$contador])) {
+            ?>
+                <br />
+                <h3><?php echo htmlspecialchars($sectionTitles[$contador]); ?></h3> <br />
+            <?php
+                    }
             ?>
                 <li>
                     <strong><?php echo htmlspecialchars($title) ?></strong><br>
@@ -168,7 +188,11 @@
                             Ver adjunto
                         </a>
                     <?php else: ?>
-                        <?php echo nl2br(htmlspecialchars($value)) ?>
+                        <?php
+                            // Formato de texto: convertir saltos de línea a <br>
+                            $valueHtml = nl2br(htmlspecialchars($value));
+                            echo $valueHtml;
+                        ?>
                     <?php endif; ?>
 
                     <hr>
