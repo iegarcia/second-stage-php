@@ -86,12 +86,18 @@ function crearUsuario($postData)
     }
 
     // Enviar mail con credenciales si NO es admin
+    $mailEnviado = true;
     if ((int) $rol !== ROLE_ADMIN) {
-        enviarMailCredenciales($nombre, $email, $password, roleToMailString($rol));
+        $mailEnviado = enviarMailCredenciales($nombre, $email, $password, roleToMailString($rol));
     }
 
-    setFlash('success', 'Usuario creado correctamente.');
-    return ['success' => true, 'message' => 'Usuario creado correctamente.'];
+    if ($mailEnviado) {
+        setFlash('success', 'Usuario creado correctamente. Mail enviado a ' . $email . '.');
+        return ['success' => true, 'message' => 'Usuario creado correctamente. Mail enviado.'];
+    }
+
+    setFlash('warning', 'Usuario creado correctamente pero no se pudo enviar el mail (el servicio podría estar en mantenimiento).');
+    return ['success' => true, 'message' => 'Usuario creado pero mail no enviado.'];
 }
 
 /**

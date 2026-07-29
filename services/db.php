@@ -2,6 +2,9 @@
 // services/db.php
 // Conexión a base de datos MySQL usando variables de entorno
 
+// Configurar timezone para que date() devuelva hora local de Argentina
+date_default_timezone_set('America/Argentina/Buenos_Aires');
+
 /**
  * Obtiene el valor de una variable del archivo .env (cargado una vez).
  *

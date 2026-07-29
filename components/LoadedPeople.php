@@ -62,7 +62,7 @@ if (!isset($toggleId)) {
                                             <!-- Botón editar: lápiz -->
                                             <button type="button"
                                                     class="btn btn-sm btn-warning"
-                                                    onclick="abrirModalEditar(<?php echo (int) $u['id']; ?>, <?php echo json_encode($u['nombre']); ?>, <?php echo json_encode($u['email']); ?>, <?php echo (int) $u['rol']; ?>, <?php echo json_encode($u['categorias']); ?>)"
+                                                    onclick="abrirModalEditar(<?php echo (int) $u['id']; ?>, <?php echo htmlspecialchars(json_encode($u['nombre']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode($u['email']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo (int) $u['rol']; ?>, <?php echo htmlspecialchars(json_encode($u['categorias']), ENT_QUOTES, 'UTF-8'); ?>)"
                                                     title="Editar">
                                                 <svg stroke="currentColor" fill="currentColor" stroke-width="0"
                                                      viewBox="0 0 20 20" height="1em" width="1em"
@@ -74,7 +74,7 @@ if (!isset($toggleId)) {
                                             <!-- Botón eliminar: tacho -->
                                             <button type="button"
                                                     class="btn btn-sm btn-danger"
-                                                    onclick="confirmarEliminar(<?php echo (int) $u['id']; ?>, <?php echo json_encode($u['nombre']); ?>)"
+                                                    onclick="confirmarEliminar(<?php echo (int) $u['id']; ?>, <?php echo htmlspecialchars(json_encode($u['nombre']), ENT_QUOTES, 'UTF-8'); ?>)"
                                                     title="Eliminar">
                                                 <svg stroke="currentColor" fill="currentColor" stroke-width="0"
                                                      viewBox="0 0 24 24" height="1em" width="1em"

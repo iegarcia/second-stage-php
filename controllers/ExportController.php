@@ -284,7 +284,11 @@ function exportarBackupZIP()
     }
 
     if (empty($archivos)) {
-        echo 'No hay datos para exportar';
+        $_SESSION['flash'] = [
+            'type'    => 'info',
+            'message' => 'No hay datos para exportar.',
+        ];
+        header('Location: ' . BASE_URL);
         exit;
     }
 

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../controllers/HomeController.php';
 require_once __DIR__ . '/../components/AuthHelper.php';
 require_once __DIR__ . '/../config/constants.php';
+require_once __DIR__ . '/../helpers/functions.php';
 include_once __DIR__ . '/../services/db.php';
 
 // Verificar si hay error en la API
@@ -15,6 +16,12 @@ if (! $apiError) {
 
 // Pseudo-backup: admin y auditor ven el botón de export (igual que en React)
 $canExport = isAdmin() || isAuditor();
+
+// Flash messages (e.g., ZIP sin datos)
+$flash = $_SESSION['flash'] ?? null;
+if ($flash) {
+    unset($_SESSION['flash']);
+}
 ?>
 
 <div class="container">
@@ -33,14 +40,20 @@ $canExport = isAdmin() || isAuditor();
     $cacheDate = $cacheMeta ? date('d/m H:i', $cacheMeta['fetched_at'] ?? 0) : '—';
     $apiCount  = $cacheMeta['count'] ?? '—';
     ?>
-    <div class="alert alert-info small py-1 mb-0 text-center" style="font-size:0.8rem;">
-        DEV: <?= $inscCount ?> inscripciones en sesión | API devolvió <?= $apiCount ?> | Cache desde <?= $cacheDate ?>
-        <?php if ($lastCheck > 0): ?>
-            | <abbr title="Último check contra API"><?= date('d/m H:i', $lastCheck) ?></abbr>
-        <?php endif; ?>
-    </div>
+    <?php if (isAdmin()): ?>
+        <div class="alert alert-info small py-1 mb-0 text-center" style="font-size:0.8rem;">
+            DEV: <?= $inscCount ?> inscripciones en sesión | API devolvió <?= $apiCount ?> | Cache desde <?= $cacheDate ?>
+            <?php if ($lastCheck > 0): ?>
+                | <abbr title="Último check contra API"><?= date('d/m H:i', $lastCheck) ?></abbr>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
     <!-- Condicional para mostrar datos de inscriptions -->
     <div class="table-responsive">
+        <?php if ($flash): ?>
+            <?php $flashIcon = $flash['type'] === 'success' ? 'success' : ($flash['type'] === 'warning' ? 'warning' : 'info'); ?>
+            <?php showMessage($flash['message'], $flashIcon, null, 3000); ?>
+        <?php endif; ?>
         <?php if ($canExport): ?>
             <a href="<?php echo BASE_URL; ?>exportar-backup" class="btn btn-danger mt-3 mb-3">
                 Exportar datos a excel

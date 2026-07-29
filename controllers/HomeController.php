@@ -36,13 +36,23 @@ function esAptoEvaluacion($inscripcion)
  * @param array $inscripcion Datos del inscripto
  * @return string 'Habilitado', 'En proceso', o 'Cerrada'
  */
+/**
+ * Obtiene el estado de evaluación de un inscripto.
+ *
+ * Juez: filtra por `juez` (su propio nombre).
+ * Auditor: ve el estado agregado sin importar quién es el juez
+ *          (existe evaluación cerrada o en proceso = en proceso / cerrada).
+ *
+ * @param array $inscripcion Datos del inscripto (con email y category)
+ * @return string 'Habilitado', 'En proceso', o 'Cerrada'.
+ */
 function obtenerEstadoEvaluacion($inscripcion)
 {
     global $pdo;
 
     $persona    = trim($inscripcion['name'] . ' ' . ($inscripcion['company'] ?? ''));
     $iniciativa = $inscripcion['initiative'];
-    $juez       = $_SESSION['user']['name'] ?? '';
+    $userRole   = $_SESSION['user']['role'] ?? ROLE_JUEZ;
 
     // Determinar qué tabla buscar según la categoría
     $categoria = $inscripcion['category'] ?? '';
@@ -67,20 +77,34 @@ function obtenerEstadoEvaluacion($inscripcion)
         return ESTADO_NUEVO;
     }
 
-    // Buscar evaluación en BD
+    // Construir query: juez filtra por su nombre; auditor/admin no
     try {
-        $sql = "SELECT parcial, cerrado FROM $tabla
-                WHERE persona_empresa_organizacion = :persona
-                AND $campo_nombre = :iniciativa
-                AND juez = :juez
-                LIMIT 1";
-
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            ':persona'    => $persona,
-            ':iniciativa' => $iniciativa,
-            ':juez'       => $juez,
-        ]);
+        if ($userRole === ROLE_JUEZ) {
+            $juez = $_SESSION['user']['name'] ?? '';
+            $sql = "SELECT parcial, cerrado FROM $tabla
+                    WHERE persona_empresa_organizacion = :persona
+                    AND $campo_nombre = :iniciativa
+                    AND juez = :juez
+                    LIMIT 1";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                ':persona'    => $persona,
+                ':iniciativa' => $iniciativa,
+                ':juez'       => $juez,
+            ]);
+        } else {
+            // Admin y auditor: ven el estado sin filtrar por juez.
+            // Si hay AL MENOS una evaluación en proceso o cerrada, devuelve ese estado.
+            $sql = "SELECT parcial, cerrado FROM $tabla
+                    WHERE persona_empresa_organizacion = :persona
+                    AND $campo_nombre = :iniciativa
+                    LIMIT 1";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                ':persona'    => $persona,
+                ':iniciativa' => $iniciativa,
+            ]);
+        }
 
         $evaluacion = $stmt->fetch(PDO::FETCH_ASSOC);
 
