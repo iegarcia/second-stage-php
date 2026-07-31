@@ -4,7 +4,7 @@ require_once __DIR__ . '/../lib/fpdf/fpdf.php';
 require_once __DIR__ . '/../services/db.php';
 
 if (! defined('DB_PREFIX_EXPORT')) {
-    define('DB_PREFIX_EXPORT', 'wp_second_stage_');
+    define('DB_PREFIX_EXPORT', db_table_prefix() . 'second_stage_');
 }
 
 const TABLAS_PERMITIDAS = [
@@ -23,8 +23,6 @@ const TABLAS_PERMITIDAS = [
         'mencion_diversidad_puntaje',
         'mencion_clima_justificacion',
         'mencion_clima_puntaje',
-        'mencion_ia_justificacion',
-        'mencion_ia_puntaje',
         'comentarios',
         'aceptacion_reglamento',
         'creado_el',

@@ -7,7 +7,9 @@ require_once __DIR__ . '/../services/db.php';
 require_once __DIR__ . '/../components/AuthHelper.php';
 require_once __DIR__ . '/../config/constants.php';
 
-define('DB_PREFIX', 'wp_second_stage_');
+// db_table_prefix() ya existe (lee de wp-config-hosting.php en prod o .env en dev).
+// Definimos DB_PREFIX como constante derivada para compatibilidad con el resto del archivo.
+define('DB_PREFIX', db_table_prefix() . 'second_stage_');
 
 /**
  * Ejecuta la creación de las tablas (idempotente vía CREATE TABLE IF NOT EXISTS).
@@ -59,8 +61,6 @@ function ejecutarCrearEstructura()
             mencion_diversidad_puntaje VARCHAR(10),
             mencion_clima_justificacion TEXT,
             mencion_clima_puntaje VARCHAR(10),
-            mencion_ia_justificacion TEXT,
-            mencion_ia_puntaje VARCHAR(10),
             comentarios TEXT,
             aceptacion_reglamento TINYINT(1) DEFAULT 0,
             parcial TINYINT(1) DEFAULT 0,
@@ -155,7 +155,7 @@ function ejecutarCrearEstructura()
         foreach ($indexes as $table => $idxList) {
             foreach ($idxList as $idx) {
                 $checkSql = "SELECT 1 FROM INFORMATION_SCHEMA.STATISTICS
-                             WHERE TABLE_SCHEMA = " . $pdo->quote(env('DB_NAME')) . "
+                             WHERE TABLE_SCHEMA = " . $pdo->quote(db_credentials()['name']) . "
                              AND INDEX_NAME = '" . $idx['name'] . "' LIMIT 1";
                 $exists = $pdo->query($checkSql)->rowCount() > 0;
 

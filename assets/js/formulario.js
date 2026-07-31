@@ -5,7 +5,6 @@ const MAX_MENCION = 10;
 const mentionFields = [
   "mencion_diversidad_puntaje",
   "mencion_clima_puntaje",
-  "mencion_ia_puntaje",
 ];
 
 function clearText(value, e) {

@@ -74,7 +74,6 @@ class Formulario {
             puntaje_total, merece_premio,
             mencion_diversidad_justificacion, mencion_diversidad_puntaje,
             mencion_clima_justificacion, mencion_clima_puntaje,
-            mencion_ia_justificacion, mencion_ia_puntaje,
             comentarios, aceptacion_reglamento, parcial, cerrado
         ) VALUES (
             :persona_empresa_organizacion, :iniciativa, :juez, :categoria,
@@ -83,7 +82,6 @@ class Formulario {
             :puntaje_total, :merece_premio,
             :mencion_diversidad_justificacion, :mencion_diversidad_puntaje,
             :mencion_clima_justificacion, :mencion_clima_puntaje,
-            :mencion_ia_justificacion, :mencion_ia_puntaje,
             :comentarios, :aceptacion_reglamento, :parcial, :cerrado
         )";
 
@@ -110,8 +108,6 @@ class Formulario {
             mencion_diversidad_puntaje = :mencion_diversidad_puntaje,
             mencion_clima_justificacion = :mencion_clima_justificacion,
             mencion_clima_puntaje = :mencion_clima_puntaje,
-            mencion_ia_justificacion = :mencion_ia_justificacion,
-            mencion_ia_puntaje = :mencion_ia_puntaje,
             comentarios = :comentarios,
             aceptacion_reglamento = :aceptacion_reglamento,
             parcial = :parcial,
@@ -148,8 +144,6 @@ class Formulario {
             ':mencion_diversidad_puntaje' => $datos['mencion_diversidad_puntaje'],
             ':mencion_clima_justificacion' => $datos['mencion_clima_justificacion'],
             ':mencion_clima_puntaje' => $datos['mencion_clima_puntaje'],
-            ':mencion_ia_justificacion' => $datos['mencion_ia_justificacion'] ?? '',
-            ':mencion_ia_puntaje' => $datos['mencion_ia_puntaje'] ?? '',
             ':comentarios' => $datos['comentarios'],
             ':aceptacion_reglamento' => !empty($datos['aceptacion_reglamento']) ? 1 : 0,
             ':parcial' => $datos['parcial'] === '1' ? 1 : 0,
@@ -176,8 +170,6 @@ class Formulario {
             ':mencion_diversidad_puntaje' => $datos['mencion_diversidad_puntaje'],
             ':mencion_clima_justificacion' => $datos['mencion_clima_justificacion'],
             ':mencion_clima_puntaje' => $datos['mencion_clima_puntaje'],
-            ':mencion_ia_justificacion' => $datos['mencion_ia_justificacion'] ?? '',
-            ':mencion_ia_puntaje' => $datos['mencion_ia_puntaje'] ?? '',
             ':comentarios' => $datos['comentarios'],
             ':aceptacion_reglamento' => !empty($datos['aceptacion_reglamento']) ? 1 : 0,
             ':parcial' => $datos['parcial'] === '1' ? 1 : 0,

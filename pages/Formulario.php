@@ -171,23 +171,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$estaCerrado) {
             </tbody>
         </table>
 
-        <table class="table table-bordered">
-            <tbody>
-                <tr>
-                    <td>
-                        ¿La iniciativa merece una mención especial por haber hecho un uso util y consciente de la <strong>Inteligencia Artificial (IA)</strong>?<br>
-                        Responder SI-NO / Puntaje otorgado:
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <textarea name="mencion_ia_justificacion" class="form-control emphasis mb-2" rows="3" placeholder="Breve justificación" <?= $disabledAttr ?>><?= $datosGuardados['mencion_ia_justificacion'] ?? '' ?></textarea>
-                        <input type="number" name="mencion_ia_puntaje" class="form-control emphasis" min="1" max="10" placeholder="Puntaje otorgado" value="<?= $datosGuardados['mencion_ia_puntaje'] ?? '' ?>" <?= $disabledAttr ?>>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-
         <div class="mb-3">
             <label><strong>COMENTARIOS</strong> (opcional)</label>
             <textarea name="comentarios" class="form-control text-dark" style="background-color:#b18fcc;" rows="3" <?= $disabledAttr ?>><?= $datosGuardados['comentarios'] ?? '' ?></textarea>
