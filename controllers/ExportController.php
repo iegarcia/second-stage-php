@@ -326,7 +326,7 @@ function exportarBackupZIP()
 
 /**
  * Trunca SOLO las tablas de evaluaciones del sistema.
- * No toca wp_second_stage_usuarios.
+ * No toca la tabla `second_stage_usuarios`.
  * Solo accesible para admin.
  *
  * Después de vaciar, redirige al panel con un flag de éxito vía flash.

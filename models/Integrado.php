@@ -25,7 +25,7 @@ class Integrado
      */
     public function obtenerPorClave($persona, $reporte, $juez)
     {
-        $sql = "SELECT * FROM wp_second_stage_integrado 
+        $sql = "SELECT * FROM " . db_table_prefix() . "second_stage_integrado
                 WHERE persona_empresa_organizacion = :persona 
                 AND nombre_anio_reporte = :reporte 
                 AND juez = :juez 
@@ -73,7 +73,7 @@ class Integrado
      */
     private function insertar($datos)
     {
-        $sql = "INSERT INTO wp_second_stage_integrado (
+        $sql = "INSERT INTO " . db_table_prefix() . "second_stage_integrado (
             persona_empresa_organizacion, nombre_anio_reporte, juez, categoria,
             descripcion_general, gobierno_corporativo, modelo_negocio,
             riesgos_oportunidades, estrategia_recursos, desempeno,
@@ -98,7 +98,7 @@ class Integrado
      */
     private function actualizar($datos, $id)
     {
-        $sql = "UPDATE wp_second_stage_integrado SET
+        $sql = "UPDATE " . db_table_prefix() . "second_stage_integrado SET
             descripcion_general = :descripcion,
             gobierno_corporativo = :gobierno,
             modelo_negocio = :modelo,

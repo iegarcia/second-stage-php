@@ -17,27 +17,27 @@ function obtenerRankingPorCategoria()
         SELECT categoria, persona_empresa_organizacion, AVG(puntaje_total) as promedio
         FROM (
             SELECT categoria, persona_empresa_organizacion, puntaje_total, cerrado
-            FROM wp_second_stage_formulario
+            FROM " . db_table_prefix() . "second_stage_formulario
             WHERE cerrado = 1
         ) AS f
         GROUP BY categoria, persona_empresa_organizacion
-        
+
         UNION ALL
-        
+
         SELECT categoria, persona_empresa_organizacion, AVG(puntaje_total) as promedio
         FROM (
             SELECT categoria, persona_empresa_organizacion, puntaje_total, cerrado
-            FROM wp_second_stage_sostenibilidad
+            FROM " . db_table_prefix() . "second_stage_sostenibilidad
             WHERE cerrado = 1
         ) AS s
         GROUP BY categoria, persona_empresa_organizacion
-        
+
         UNION ALL
-        
+
         SELECT categoria, persona_empresa_organizacion, AVG(puntaje_total) as promedio
         FROM (
             SELECT categoria, persona_empresa_organizacion, puntaje_total, cerrado
-            FROM wp_second_stage_integrado
+            FROM " . db_table_prefix() . "second_stage_integrado
             WHERE cerrado = 1
         ) AS i
         GROUP BY categoria, persona_empresa_organizacion

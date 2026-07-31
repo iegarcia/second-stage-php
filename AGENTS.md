@@ -40,11 +40,17 @@ index.php (router: session_start → constants → DB → routing → pageStart/
 **Router:** `index.php:52` — URLs like `page/ID` are parsed into `$page` and `$id`.
 
 ## Database
-**4 tables** with `wp_second_stage_` prefix (shared WordPress DB):
+**4 tables** with `second_stage_` suffix (prefijo dinámico vía `db_table_prefix()`):
 - `usuarios` — Judges/auditors with sodium-reversible passwords
-- `formulario` — First instance (4 criteria + 3 mentions: diversidad, clima, IA)
+- `formulario` — First instance (4 criteria + 2 mentions: diversidad, clima — IA removida 31/07)
 - `sostenibilidad` — 21 criteria (max 48 pts)
 - `integrado` — 8 criteria (max 24 pts)
+
+Prefijo:
+- **Local (WAMP)**: `wp_` (vía `.env` → `TABLE_PREFIX=wp_`)
+- **Prod (GoDaddy/Pagely)**: `wp_cec4712f69_` (vía `wp-config-hosting.php`)
+
+Nombre real de tabla: `{prefix}second_stage_{name}`. Ej: `wp_second_stage_usuarios` en dev, `wp_cec4712f69_second_stage_usuarios` en prod.
 
 No `scores` table. No `innovacion` (stub only).
 

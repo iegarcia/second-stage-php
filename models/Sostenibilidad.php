@@ -25,7 +25,7 @@ class Sostenibilidad
      */
     public function obtenerPorNombreYJuez($persona, $reporte, $juez)
     {
-        $sql = "SELECT * FROM wp_second_stage_sostenibilidad
+        $sql = "SELECT * FROM " . db_table_prefix() . "second_stage_sostenibilidad
             WHERE persona_empresa_organizacion = :persona
             AND nombre_anio_reporte = :reporte
             AND juez = :juez
@@ -73,7 +73,7 @@ class Sostenibilidad
      */
     private function insertar($datos)
     {
-        $sql = "INSERT INTO wp_second_stage_sostenibilidad (
+        $sql = "INSERT INTO " . db_table_prefix() . "second_stage_sostenibilidad (
             persona_empresa_organizacion, nombre_anio_reporte, juez, categoria,
             carta_gerencia_general, uso_lineamientos, aplicacion_metodologia,
             descripcion_metodologia, descripcion_valores, compromisos_direccion,
@@ -104,7 +104,7 @@ class Sostenibilidad
      */
     private function actualizar($datos, $id)
     {
-        $sql = "UPDATE wp_second_stage_sostenibilidad SET
+        $sql = "UPDATE " . db_table_prefix() . "second_stage_sostenibilidad SET
             carta_gerencia_general = :carta,
             uso_lineamientos = :uso,
             aplicacion_metodologia = :aplicacion,

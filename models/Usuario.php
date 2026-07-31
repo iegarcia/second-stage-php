@@ -69,7 +69,7 @@ class Usuario
   {
    global $pdo;
 
-   $sql = "SELECT * FROM wp_second_stage_usuarios
+   $sql = "SELECT * FROM " . db_table_prefix() . "second_stage_usuarios
            WHERE email = :email
            LIMIT 1";
 
@@ -122,7 +122,7 @@ class Usuario
    global $pdo;
    
    $sql = "SELECT id, nombre, email, rol, categorias, primer_login, creado_el
-        FROM wp_second_stage_usuarios
+        FROM " . db_table_prefix() . "second_stage_usuarios
         ORDER BY rol ASC, nombre ASC";
    
    $stmt = $pdo->prepare($sql);
@@ -162,7 +162,7 @@ class Usuario
    $encrypted    = passwordEncrypt($password);
    $categoriasJson = json_encode($categorias, JSON_UNESCAPED_UNICODE);
 
-   $sql = "INSERT INTO wp_second_stage_usuarios
+   $sql = "INSERT INTO " . db_table_prefix() . "second_stage_usuarios
         (nombre, email, password_encrypted, nonce, `key`, rol, categorias, primer_login)
         VALUES (:nombre, :email, :password_encrypted, :nonce, :key, :rol, :categorias, 1)";
 
@@ -200,7 +200,7 @@ class Usuario
    
    $categoriasJson = json_encode($categorias, JSON_UNESCAPED_UNICODE);
    
-   $sql = "UPDATE wp_second_stage_usuarios
+   $sql = "UPDATE " . db_table_prefix() . "second_stage_usuarios
         SET nombre = :nombre,
             email = :email,
             rol = :rol,
@@ -237,7 +237,7 @@ class Usuario
 
    $encrypted = passwordEncrypt($newPassword);
 
-   $sql = "UPDATE wp_second_stage_usuarios
+   $sql = "UPDATE " . db_table_prefix() . "second_stage_usuarios
         SET password_encrypted = :encrypted,
             nonce    = :nonce,
             `key`     = :key
@@ -264,7 +264,7 @@ class Usuario
    global $pdo;
 
    $sql = "SELECT password_encrypted, nonce, `key`
-        FROM wp_second_stage_usuarios
+        FROM " . db_table_prefix() . "second_stage_usuarios
         WHERE id = :id
         LIMIT 1";
    $stmt = $pdo->prepare($sql);
@@ -288,7 +288,7 @@ class Usuario
   {
    global $pdo;
    
-   $sql = "DELETE FROM wp_second_stage_usuarios WHERE id = :id";
+   $sql = "DELETE FROM " . db_table_prefix() . "second_stage_usuarios WHERE id = :id";
    $stmt = $pdo->prepare($sql);
    return $stmt->execute([':id' => $id]);
   }

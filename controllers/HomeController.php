@@ -59,17 +59,17 @@ function obtenerEstadoEvaluacion($inscripcion)
     $tabla     = null;
 
     if (strpos($categoria, 'Reporte Integrado') !== false) {
-        $tabla        = 'wp_second_stage_integrado';
+        $tabla        = db_table_prefix() . 'second_stage_integrado';
         $campo_nombre = 'nombre_anio_reporte';
     } elseif (strpos($categoria, 'Sostenibilidad') !== false) {
-        $tabla        = 'wp_second_stage_sostenibilidad';
+        $tabla        = db_table_prefix() . 'second_stage_sostenibilidad';
         $campo_nombre = 'nombre_anio_reporte';
     } elseif (strpos($categoria, 'Innovación') !== false || strpos($categoria, 'Innovacion') !== false) {
-        $tabla        = 'wp_second_stage_innovacion';
+        $tabla        = db_table_prefix() . 'second_stage_innovacion';
         $campo_nombre = 'nombre_anio_reporte';
     } else {
         // Primera instancia
-        $tabla        = 'wp_second_stage_formulario';
+        $tabla        = db_table_prefix() . 'second_stage_formulario';
         $campo_nombre = 'iniciativa';
     }
 

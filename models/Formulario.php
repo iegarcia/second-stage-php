@@ -21,7 +21,7 @@ class Formulario {
      * @return array|false Fila de la BD o false si no existe.
      */
     public function obtenerPorClave($persona, $iniciativa, $juez) {
-        $sql = "SELECT * FROM wp_second_stage_formulario 
+        $sql = "SELECT * FROM " . db_table_prefix() . "second_stage_formulario
                 WHERE persona_empresa_organizacion = :persona 
                 AND iniciativa = :iniciativa 
                 AND juez = :juez 
@@ -67,7 +67,7 @@ class Formulario {
      * @return bool True si se insertó correctamente.
      */
     private function insertar($datos) {
-        $sql = "INSERT INTO wp_second_stage_formulario (
+        $sql = "INSERT INTO " . db_table_prefix() . "second_stage_formulario (
             persona_empresa_organizacion, iniciativa, juez, categoria,
             puntaje_iniciativa_general, puntaje_gestion_ambiental,
             puntaje_gestion_social, puntaje_gestion_economica,
@@ -97,7 +97,7 @@ class Formulario {
      * @return bool True si se actualizó correctamente.
      */
     private function actualizar($datos, $id) {
-        $sql = "UPDATE wp_second_stage_formulario SET
+        $sql = "UPDATE " . db_table_prefix() . "second_stage_formulario SET
             puntaje_iniciativa_general = :puntaje_iniciativa_general,
             puntaje_gestion_ambiental = :puntaje_gestion_ambiental,
             puntaje_gestion_social = :puntaje_gestion_social,

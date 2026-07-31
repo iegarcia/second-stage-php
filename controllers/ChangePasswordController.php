@@ -39,7 +39,7 @@ function procesarCambioPassword($postData = [])
     $email = $_SESSION['user']['email'];
 
     $stmt = $pdo->prepare("SELECT id, password_encrypted, nonce, `key`
-                          FROM wp_second_stage_usuarios
+                          FROM " . db_table_prefix() . "second_stage_usuarios
                           WHERE email = :email LIMIT 1");
     $stmt->execute([':email' => $email]);
     $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -63,7 +63,7 @@ function procesarCambioPassword($postData = [])
     Usuario::cambiarPassword((int) $usuario['id'], $passwordNueva);
 
     // Marcar primer_login = 0
-    $stmt = $pdo->prepare("UPDATE wp_second_stage_usuarios
+    $stmt = $pdo->prepare("UPDATE " . db_table_prefix() . "second_stage_usuarios
                           SET primer_login = 0
                           WHERE id = :id");
     $stmt->execute([':id' => $usuario['id']]);

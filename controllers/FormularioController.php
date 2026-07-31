@@ -108,7 +108,7 @@ function getFormularioModel()
 /**
  * Obtiene datos guardados previamente para un evaluador y empresa
  * 
- * Busca en la tabla wp_second_stage_formulario usando como clave única:
+ * Busca en la tabla `second_stage_formulario` (con prefijo dinámico) usando como clave única:
  * - persona_empresa_organizacion
  * - iniciativa
  * - juez
