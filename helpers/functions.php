@@ -106,3 +106,19 @@ function procesarEvaluacion($modelo, $formData)
         'tipo' => $tipo,
     ];
 }
+
+/**
+ * Acorta un texto a una longitud máxima agregando "..." si lo supera.
+ * Equivalente al shortText() del sistema React original.
+ *
+ * @param string $texto Texto a acortar.
+ * @param int    $longitudMaxima Longitud máxima antes de truncar (default 50).
+ * @return string Texto original o truncado con "...".
+ */
+function shortText($texto, $longitudMaxima = 50)
+{
+    if (strlen($texto) <= $longitudMaxima) {
+        return $texto;
+    }
+    return substr($texto, 0, $longitudMaxima - 3) . '...';
+}

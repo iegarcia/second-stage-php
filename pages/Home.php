@@ -95,7 +95,7 @@
                                 <?php echo htmlspecialchars($value['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
                             </a>
                         </td>
-                        <td><?php echo htmlspecialchars($value['initiative'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td title="<?php echo htmlspecialchars($value['initiative'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(shortText($value['initiative'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?php echo htmlspecialchars($value['company'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?php echo htmlspecialchars($value['category'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td class="text-center">
