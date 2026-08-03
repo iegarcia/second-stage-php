@@ -1,27 +1,27 @@
 <?php
-require_once __DIR__ . '/../controllers/HomeController.php';
-require_once __DIR__ . '/../components/AuthHelper.php';
-require_once __DIR__ . '/../config/constants.php';
-require_once __DIR__ . '/../helpers/functions.php';
-include_once __DIR__ . '/../services/db.php';
+ require_once __DIR__ . '/../controllers/HomeController.php';
+ require_once __DIR__ . '/../components/AuthHelper.php';
+ require_once __DIR__ . '/../config/constants.php';
+ require_once __DIR__ . '/../helpers/functions.php';
+ include_once __DIR__ . '/../services/db.php';
 
-// Verificar si hay error en la API
-$apiError = ! isset($_SESSION['inscriptions']) || empty($_SESSION['inscriptions']);
+ // Verificar si hay error en la API
+ $apiError = ! isset($_SESSION['inscriptions']) || empty($_SESSION['inscriptions']);
 
-if (! $apiError) {
-    $attendees = getDataByCategory();
-} else {
-    $attendees = [];
-}
+ if (! $apiError) {
+ $attendees = getDataByCategory();
+ } else {
+ $attendees = [];
+ }
 
-// Pseudo-backup: admin y auditor ven el botón de export (igual que en React)
-$canExport = isAdmin() || isAuditor();
+ // Pseudo-backup: admin y auditor ven el botón de export (igual que en React)
+ $canExport = isAdmin() || isAuditor();
 
-// Flash messages (e.g., ZIP sin datos)
-$flash = $_SESSION['flash'] ?? null;
-if ($flash) {
-    unset($_SESSION['flash']);
-}
+ // Flash messages (e.g., ZIP sin datos)
+ $flash = $_SESSION['flash'] ?? null;
+ if ($flash) {
+ unset($_SESSION['flash']);
+ }
 ?>
 
 <div class="container">
@@ -33,18 +33,21 @@ if ($flash) {
         <br />
     </div>
     <?php
-    require_once __DIR__ . '/../services/CacheService.php';
-    $cacheMeta = loadAttendeesMeta();
-    $inscCount = count($_SESSION['inscriptions'] ?? []);
-    $lastCheck = $_SESSION['attendees_checked_at'] ?? 0;
-    $cacheDate = $cacheMeta ? date('d/m H:i', $cacheMeta['fetched_at'] ?? 0) : '—';
-    $apiCount  = $cacheMeta['count'] ?? '—';
+     require_once __DIR__ . '/../services/CacheService.php';
+     $cacheMeta = loadAttendeesMeta();
+     $inscCount = count($_SESSION['inscriptions'] ?? []);
+     $lastCheck = $_SESSION['attendees_checked_at'] ?? 0;
+     $cacheDate = $cacheMeta ? date('d/m H:i', $cacheMeta['fetched_at'] ?? 0) : '—';
+     $apiCount  = $cacheMeta['count'] ?? '—';
     ?>
     <?php if (isAdmin()): ?>
         <div class="alert alert-info small py-1 mb-0 text-center" style="font-size:0.8rem;">
-            DEV: <?= $inscCount ?> inscripciones en sesión | API devolvió <?= $apiCount ?> | Cache desde <?= $cacheDate ?>
+            Cantidad de inscritos <strong><?php echo $inscCount ?></strong> |
+            API devolvió <strong><?php echo $apiCount ?></strong> |
+            Cache desde <strong><?php echo $cacheDate ?></strong>
             <?php if ($lastCheck > 0): ?>
-                | <abbr title="Último check contra API"><?= date('d/m H:i', $lastCheck) ?></abbr>
+                | <span>Último check contra API: </span>
+                <abbr title="Último check contra API"> <strong><?php echo date('d/m H:i', $lastCheck) ?></strong></abbr>
             <?php endif; ?>
         </div>
     <?php endif; ?>
@@ -73,18 +76,18 @@ if ($flash) {
             <tbody>
                 <?php foreach ($attendees as $value): ?>
                     <?php
-                    $estado = obtenerEstadoEvaluacion($value);
+                     $estado = obtenerEstadoEvaluacion($value);
 
-                    if ($estado === ESTADO_EVALUADO) {
-                        $estadoClase = 'bg-danger';
-                        $estadoTexto = 'Cerrada';
-                    } elseif ($estado === ESTADO_EN_PROCESO) {
-                        $estadoClase = 'bg-warning';
-                        $estadoTexto = ESTADO_EN_PROCESO;
-                    } else {
-                        $estadoClase = 'bg-success';
-                        $estadoTexto = ESTADO_NUEVO;
-                    }
+                     if ($estado === ESTADO_EVALUADO) {
+                      $estadoClase = 'bg-danger';
+                      $estadoTexto = 'Cerrada';
+                     } elseif ($estado === ESTADO_EN_PROCESO) {
+                      $estadoClase = 'bg-warning';
+                      $estadoTexto = ESTADO_EN_PROCESO;
+                     } else {
+                      $estadoClase = 'bg-success';
+                      $estadoTexto = ESTADO_NUEVO;
+                     }
                     ?>
                     <tr>
                         <td>

@@ -1,16 +1,16 @@
 <?php
-require_once __DIR__ . '/../../helpers/functions.php';
+ require_once __DIR__ . '/../../helpers/functions.php';
 
-// Solo accesible para admin
-if (!isAdmin()) {
-    header('Location: ' . BASE_URL);
-    exit;
-}
+ // Solo accesible para admin
+ if (! isAdmin()) {
+ header('Location: ' . BASE_URL);
+ exit;
+ }
 
-$flash = $_SESSION['flash'] ?? null;
-if ($flash) {
-    unset($_SESSION['flash']);
-}
+ $flash = $_SESSION['flash'] ?? null;
+ if ($flash) {
+ unset($_SESSION['flash']);
+ }
 ?>
 
 <div>
@@ -49,11 +49,19 @@ if ($flash) {
     <div class="border border-2 border-danger p-3">
         <h3 class="text-center">Zona de peligro</h3>
         <hr />
-        <div class="alert alert-primary text-center" role="alert">
-            Esta sección incluye lo relacionado a manipulación de la base de datos. <strong>Proceda con precaución!</strong>
+        <div class="alert alert-primary" role="alert">
+            <p class="text-center">En esta sección se encuentran los elementos para el mantenimiento del sistema.</p>
+            <ul>
+                <li><strong>Resguardo de información (backup): </strong>Genera un archivo comprimido con los puntajes almacenados de las evaluaciones (recomendado en caso de borrado)</li>
+                <li><strong>Borrar base de datos: </strong>Borra los datos guardados de las evaluaciones</li>
+                <li><strong>Borrar cache: </strong>Borra los datos almacenados de las inscripciones. Trae información actualizada, si la hay</li>
+                <li><strong>Restablecer sistema: </strong>"Reinicia" el sistema. Borra todo! Da la opción de volver a crearlo. <strong>PRECAUCIÓN!</strong></li>
+            </ul>
+            <p class="text-center"><strong>Proceda con precaución!</strong></p>
         </div>
         <div class="d-flex justify-content-center gap-2 flex-wrap">
-            <a href="<?php echo BASE_URL; ?>exportar-backup" class="btn btn-success">Exportar datos (ZIP)</a>
+            <a href="<?php echo BASE_URL; ?>exportar-backup" class="btn btn-dark">Exportar datos (ZIP)</a>
+            <button type="button" id="btnLimpiarCache" class="btn btn-warning">Borrar cache</button>
             <button type="button" id="btnLimpiarBD" class="btn btn-danger">Borrar base de datos</button>
             <div class="dropdown">
                 <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownSetup" data-bs-toggle="dropdown" aria-expanded="false">
@@ -119,6 +127,22 @@ if ($flash) {
         }).then((result) => {
             if (result.isConfirmed) {
                 postSubmit('<?php echo BASE_URL; ?>drop-tablas');
+            }
+        });
+    });
+
+    document.getElementById('btnLimpiarCache')?.addEventListener('click', function() {
+        Swal.fire({
+            title: '¿Borrar cache?',
+            html: 'Se eliminarán los archivos de cache de inscripciones y reportes.<br><br>La próxima consulta recargará los datos directamente desde el servidor (más lento en esa primera carga).',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#f0ad4e',
+            confirmButtonText: 'Borrar cache',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                postSubmit('<?php echo BASE_URL; ?>limpiar-cache');
             }
         });
     });

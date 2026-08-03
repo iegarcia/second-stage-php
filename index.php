@@ -44,6 +44,12 @@ if ($page === 'drop-tablas' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     ejecutarDropEval();
 }
 
+// Si es limpiar-cache, borrar archivos de cache de la API (POST only, admin-only)
+if ($page === 'limpiar-cache' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_once __DIR__ . '/controllers/CacheController.php';
+    limpiarCacheApi();
+}
+
 // Si es crear-estructura, CREATE TABLE IF NOT EXISTS (admin-only, sin partials)
 if ($page === 'crear-estructura') {
     require_once __DIR__ . '/database/setup.php';
