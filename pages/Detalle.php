@@ -1,48 +1,62 @@
 <?php
-    require_once __DIR__ . '/../controllers/DetalleController.php';
-    require_once __DIR__ . '/../components/AuthHelper.php';
+ require_once __DIR__ . '/../controllers/DetalleController.php';
+ require_once __DIR__ . '/../components/AuthHelper.php';
 
-    $inscriptions = $_SESSION["inscriptions"];
+ $inscriptions = $_SESSION["inscriptions"] ?? [];
 
-    $attendeeDetails = array_filter($inscriptions, function ($a) use ($id) {
-    return ($a["id"]) == $id;
-    });
-    $attendeeDetails = reset($attendeeDetails); // Achicar array
-    $secondFormId    = '';
-    $cleanedData     = null;
+ $attendeeDetails = array_filter($inscriptions, function ($a) use ($id) {
+ return ($a["id"]) == $id;
+ });
+ $attendeeDetails = reset($attendeeDetails) ?: null; // Achicar array
+ $secondFormId    = '';
+ $cleanedData     = null;
 
-    if (isReport($attendeeDetails)) {
-    $secondForm = searchReportsData($attendeeDetails);
-    if ($secondForm) {
-        $secondFormId = $secondForm["id"];
-        $cleanedData  = $secondForm;
-    }
-    } else {
-    $secondForm = searchSecondForm($attendeeDetails);
-    if ($secondForm !== false && $secondForm !== null) {
-        $secondFormId = $secondForm['entry_id'];
-        $cleanedData  = formatData($secondForm['fields']);
-    }
-    }
+ if (isReport($attendeeDetails)) {
+ $secondForm = searchReportsData($attendeeDetails);
+ if ($secondForm) {
+  $secondFormId = $secondForm["id"];
+  $cleanedData  = $secondForm;
+ }
+ } else {
+ $secondForm = searchSecondForm($attendeeDetails);
+ if ($secondForm !== false && $secondForm !== null) {
+  $secondFormId = $secondForm['entry_id'];
+  $cleanedData  = formatData($secondForm['fields']);
+ }
+ }
 
-    // Determinar URL de evaluación según categoría
-    function getEvalUrl($category, $secondFormId)
-    {
-    $cat = strtolower($category);
+ // Determinar URL de evaluación según categoría
+ function getEvalUrl($category, $secondFormId)
+ {
+ $cat = strtolower($category);
 
-    if (strpos($cat, 'reporte integrado') !== false) {
-        return BASE_URL . 'integrado/' . $secondFormId;
-    } elseif (strpos($cat, 'innovación') !== false || strpos($cat, 'innovacion') !== false) {
-        return BASE_URL . 'innovacion/' . $secondFormId;
-    } elseif (strpos($cat, 'reporte de sostenibilidad') !== false || strpos($cat, 'sostenibilidad') !== false) {
-        return BASE_URL . 'sostenibilidad/' . $secondFormId;
-    } else {
-        // Primera instancia (Grandes Empresas, PYMES, etc.)
-        return BASE_URL . 'formulario/' . $secondFormId;
-    }
-    }
+ if (strpos($cat, 'reporte integrado') !== false) {
+  return APP_URL . 'integrado/' . $secondFormId;
+ } elseif (strpos($cat, 'innovación') !== false || strpos($cat, 'innovacion') !== false) {
+  return APP_URL . 'innovacion/' . $secondFormId;
+ } elseif (strpos($cat, 'reporte de sostenibilidad') !== false || strpos($cat, 'sostenibilidad') !== false) {
+  return APP_URL . 'sostenibilidad/' . $secondFormId;
+ } else {
+  // Primera instancia (Grandes Empresas, PYMES, etc.)
+  return APP_URL . 'formulario/' . $secondFormId;
+ }
+ }
 
-    $evalUrl = getEvalUrl($attendeeDetails['category'] ?? '', $secondFormId);
+ $evalUrl = getEvalUrl($attendeeDetails['category'] ?? '', $secondFormId);
+
+ // Calcular completitud de la propuesta
+ $totalQuestions = 0;
+ $emptyQuestions = 0;
+ if (is_array($cleanedData)) {
+ $idx = 1;
+ while (isset($cleanedData["question_{$idx}_value"])) {
+  $totalQuestions++;
+  if (trim((string) ($cleanedData["question_{$idx}_value"] ?? '')) === '') {
+   $emptyQuestions++;
+  }
+  $idx++;
+ }
+ }
 ?>
 
 <div>
@@ -50,6 +64,20 @@
     <h2 class="text-center text-decoration-underline" id="top">
         Presentación
     </h2>
+
+    <?php if ($totalQuestions > 0): ?>
+        <?php if ($emptyQuestions > 0): ?>
+            <div class="alert alert-info text-center" role="alert">
+                <strong>Faltan completar <?php echo $emptyQuestions; ?> de <?php echo $totalQuestions; ?> preguntas.</strong>
+                La propuesta está disponible para evaluar, sin embargo, faltan algunos datos.
+            </div>
+        <?php else: ?>
+            <div class="alert alert-success text-center" role="alert">
+                Propuesta completa. <?php echo $totalQuestions; ?> preguntas respondidas.
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
+
     <hr />
     <?php if ($secondForm): ?>
         <button class="btn btn-danger mb-3" onclick="window.print()">
@@ -91,19 +119,19 @@
             <li>
                 <strong>
                     <?php
-                        if (isReport($attendeeDetails)) {
-                            echo 'Nombre del Reporte';
-                        } else {
-                            echo 'Nombre de la iniciativa';
-                        }
+                     if (isReport($attendeeDetails)) {
+                      echo 'Nombre del Reporte';
+                     } else {
+                      echo 'Nombre de la iniciativa';
+                     }
                     ?>
                 </strong><br>
                 <?php
-                    if (isReport($attendeeDetails)) {
-                        echo htmlspecialchars($cleanedData['report']);
-                    } else {
-                        echo htmlspecialchars($cleanedData['initiative']);
-                    }
+                 if (isReport($attendeeDetails)) {
+                  echo htmlspecialchars($cleanedData['report']);
+                 } else {
+                  echo htmlspecialchars($cleanedData['initiative']);
+                 }
                 ?>
             </li>
             <hr>
@@ -116,10 +144,10 @@
                     <strong>Link del Reporte</strong><br>
                     <?php if (esLink($cleanedData['report_url'])): ?>
                         <?php
-                            $url = $cleanedData['report_url'];
-                            if (! preg_match('/^https?:\/\//', $url)) {
-                                $url = 'https://' . $url;
-                            }
+                         $url = $cleanedData['report_url'];
+                         if (! preg_match('/^https?:\/\//', $url)) {
+                          $url = 'https://' . $url;
+                         }
                         ?>
                         <a href="<?php echo htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">Ver adjunto</a>
                     <?php else: ?>
@@ -131,10 +159,10 @@
                     <strong>Declaración Jurada</strong><br>
                     <?php if (esLink($cleanedData['report_ddjj'])): ?>
                         <?php
-                            $url = $cleanedData['report_ddjj'];
-                            if (! preg_match('/^https?:\/\//', $url)) {
-                                $url = 'https://' . $url;
-                            }
+                         $url = $cleanedData['report_ddjj'];
+                         if (! preg_match('/^https?:\/\//', $url)) {
+                          $url = 'https://' . $url;
+                         }
                         ?>
                         <a href="<?php echo htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">Ver adjunto</a>
                     <?php else: ?>
@@ -145,65 +173,77 @@
             <?php endif; ?>
 
             <?php
-                $contador = 1;
+             $contador       = 1;
+             $totalQuestions = 0;
+             $emptyQuestions = 0;
 
-                // Títulos de sección para formularios de primera instancia (no reportes).
-                // Equivalentes a React idx 7, 11, 15, 17 (idx = $contador + 4)
-                $sectionTitles = [];
-                if (! isReport($attendeeDetails)) {
-                    $sectionTitles = [
-                        3  => 'Impacto Ambiental',
-                        7  => 'Impacto Social',
-                        11 => 'Impacto Económico',
-                        13 => 'Marco general de la iniciativa',
-                    ];
-                }
+             // Títulos de sección para formularios de primera instancia (no reportes).
+             // Equivalentes a React idx 7, 11, 15, 17 (idx = $contador + 4)
+             $sectionTitles = [];
+             if (! isReport($attendeeDetails)) {
+              $sectionTitles = [
+               3  => 'Impacto Ambiental',
+               7  => 'Impacto Social',
+               11 => 'Impacto Económico',
+               13 => 'Marco general de la iniciativa',
+              ];
+             }
 
-                while (
-                    isset($cleanedData["question_{$contador}_title"]) &&
-                    isset($cleanedData["question_{$contador}_value"])
-                ):
-                    $title = $cleanedData["question_{$contador}_title"];
-                    $value = $cleanedData["question_{$contador}_value"];
+             while (
+              isset($cleanedData["question_{$contador}_title"]) &&
+              isset($cleanedData["question_{$contador}_value"])
+             ):
+              $title = $cleanedData["question_{$contador}_title"];
+              $value = $cleanedData["question_{$contador}_value"];
+              $totalQuestions++;
 
-                    // Mostrar título de sección si corresponde
-                    if (isset($sectionTitles[$contador])) {
-            ?>
+              $isEmpty = trim((string) $value) === '';
+              if ($isEmpty) {
+               $emptyQuestions++;
+              }
+
+              // Mostrar título de sección si corresponde
+              if (isset($sectionTitles[$contador])) {
+             ?>
                 <br />
                 <h3><?php echo htmlspecialchars($sectionTitles[$contador]); ?></h3> <br />
             <?php
-                    }
+              }
             ?>
                 <li>
                     <strong><?php echo htmlspecialchars($title) ?></strong><br>
 
-                    <?php if (esLink($value)): ?>
+                    <?php if ($isEmpty): ?>
+                        <span class="badge bg-danger text-light">
+                            Falta completar
+                        </span>
+                    <?php elseif (esLink($value)): ?>
                         <?php
-                            $url = $value;
-                                if (! preg_match('/^https?:\/\//', $url)) {
-                                    $url = 'https://' . $url;
-                                }
+                         $url = $value;
+                         if (! preg_match('/^https?:\/\//', $url)) {
+                          $url = 'https://' . $url;
+                         }
                         ?>
                         <a href="<?php echo htmlspecialchars($url) ?>" target="_blank" rel="noopener noreferrer">
                             Ver adjunto
                         </a>
                     <?php else: ?>
                         <?php
-                            // Formato de texto: convertir saltos de línea a <br>
-                            $valueHtml = nl2br(htmlspecialchars($value));
-                            echo $valueHtml;
+                         // Formato de texto: convertir saltos de línea a <br>
+                         $valueHtml = nl2br(htmlspecialchars($value));
+                         echo $valueHtml;
                         ?>
                     <?php endif; ?>
 
                     <hr>
                 </li>
             <?php
-                $contador++;
-                endwhile;
+             $contador++;
+             endwhile;
             ?>
         </ul>
         <br />
-        <a href="<?php echo BASE_URL ?>" class="btn btn-primary mb-5">Volver</a>
+        <a href="<?php echo APP_URL ?>home" class="btn btn-primary mb-5">Volver</a>
         <a href="<?php echo $evalUrl ?>">
             <button class="btn btn-success mb-5" id="evaluar" <?php echo $secondForm ? '' : 'disabled' ?>>
                 <?php echo isAuditor() ? 'Auditar' : 'Evaluar'; ?>
@@ -213,7 +253,7 @@
         <div class="alert alert-info">
             El formulario se habilitará cuando los datos de la segunda instancia de inscripción estén disponibles
         </div>
-        <a href="<?php echo BASE_URL ?>" class="btn btn-primary mb-5">Volver</a>
+        <a href="<?php echo APP_URL ?>home" class="btn btn-primary mb-5">Volver</a>
     <?php endif; ?>
 </div>
 

@@ -18,9 +18,13 @@ if (shouldCheckData()) {
  */
 function searchSecondForm($attendeeDetails)
 {
-    $proposals = $_SESSION["second_forms"];
+    $proposals = $_SESSION["second_forms"] ?? [];
     // Si no hay formularios de segunda instancia, retornar null
     if (empty($proposals)) {
+        return null;
+    }
+
+    if (! is_array($attendeeDetails) || empty($attendeeDetails['email']) || empty($attendeeDetails['category'])) {
         return null;
     }
 
@@ -32,7 +36,9 @@ function searchSecondForm($attendeeDetails)
         $fieldsObj    = json_decode($obj['fields'], true);
         $fieldsString = json_encode($fieldsObj, JSON_UNESCAPED_UNICODE);
 
-        if (strpos($fieldsString, $email) !== false && strpos($fieldsString, $category) !== false) {
+        if ($fieldsString !== false
+            && strpos($fieldsString, $email) !== false
+            && strpos($fieldsString, $category) !== false) {
             return true;
         }
 
@@ -53,8 +59,8 @@ function searchSecondForm($attendeeDetails)
  */
 function searchReportsData($attendeeDetails)
 {
-    $integrated = $_SESSION["integrated_reports"];
-    $sustainability = $_SESSION["sustainability_reports"];
+    $integrated = $_SESSION["integrated_reports"] ?? [];
+    $sustainability = $_SESSION["sustainability_reports"] ?? [];
 
     $email    = $attendeeDetails["email"];
     $category = $attendeeDetails["category"];
@@ -162,6 +168,9 @@ function formatData($data, $inicioPreguntas = 5)
  */
 function isReport($value)
 {
+    if (! is_array($value) || ! isset($value["category"])) {
+        return false;
+    }
     return strpos($value["category"], "Reporte") !== false;
 }
 
