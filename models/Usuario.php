@@ -142,6 +142,40 @@ class Usuario
   }
 
   /**
+   * Obtiene un usuario por email.
+   *
+   * Usado para refrescar la sesion en cada request y reflejar cambios
+   * hechos por el admin (categorias, rol, etc.) sin forzar re-login.
+   *
+   * @param string $email
+   * @return array|null Datos del usuario o null si no existe
+   */
+  public static function obtenerPorEmail($email)
+  {
+   global $pdo;
+
+   $sql = "SELECT id, nombre, email, rol, categorias, primer_login
+        FROM " . db_table_prefix() . "second_stage_usuarios
+        WHERE email = :email
+        LIMIT 1";
+
+   $stmt = $pdo->prepare($sql);
+   $stmt->execute([':email' => $email]);
+   $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+   if (! $usuario) {
+    return null;
+   }
+
+   $cats = json_decode($usuario['categorias'], true);
+   $usuario['categorias']    = is_array($cats) ? $cats : [];
+   $usuario['rol']           = (int) $usuario['rol'];
+   $usuario['primer_login']  = (int) $usuario['primer_login'];
+
+   return $usuario;
+  }
+
+  /**
    * Crea un nuevo usuario
    *
    * La contraseña se encripta con sodium_crypto_secretbox (reversible).

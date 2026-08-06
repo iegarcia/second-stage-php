@@ -159,6 +159,12 @@ function actualizarUsuario($postData)
                     'message' => 'Usuario actualizado, pero no se pudo enviar el mail.',
                 ];
             }
+
+            setFlash('success', 'Usuario actualizado y credenciales reenviadas.');
+            return [
+                'success' => true,
+                'message' => 'Usuario actualizado y credenciales reenviadas.',
+            ];
         }
     }
 
