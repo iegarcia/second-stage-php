@@ -286,7 +286,7 @@ function exportarBackupZIP()
             'type'    => 'info',
             'message' => 'No hay datos para exportar.',
         ];
-        header('Location: ' . BASE_URL);
+        header('Location: ' . APP_URL . 'home');
         exit;
     }
 
@@ -362,7 +362,7 @@ function limpiarBaseDatos()
             'type'    => 'error',
             'message' => 'No se pudo limpiar la base de datos: ' . $e->getMessage(),
         ];
-        header('Location: ' . BASE_URL . 'panel');
+        header('Location: ' . APP_URL . 'panel');
         exit;
     }
 
@@ -371,6 +371,6 @@ function limpiarBaseDatos()
         'message' => 'Base de datos borrada.',
     ];
 
-    header('Location: ' . BASE_URL . 'panel');
+    header('Location: ' . APP_URL . 'panel');
     exit;
 }

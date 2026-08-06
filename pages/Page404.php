@@ -4,7 +4,7 @@
         <h2 class="opacity-75">¿Por qué no lo intentamos de nuevo?</h2>
         <br>
         <a
-            href="<?= BASE_URL ?>"
+            href="<?= APP_URL ?>home"
             class="btn btn-light btn-lg mb-3">
             Ir al inicio
         </a>

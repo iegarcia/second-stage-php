@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../controllers/RankingController.php';
 
 // Solo accesible para admin
 if (!isAdmin()) {
-    header('Location: ' . BASE_URL);
+    header('Location: ' . APP_URL . 'home');
     exit;
 }
 
@@ -20,15 +20,15 @@ $ranking = obtenerRankingPorCategoria();
 
     <?php if (!empty($ranking)): ?>
         <div class="mb-3">
-            <a href="<?php echo BASE_URL; ?>panel" class="btn btn-info">Volver al panel</a>
-            <a href="<?php echo BASE_URL; ?>exportar-ranking" class="btn btn-danger" target="_blank">
+            <a href="<?php echo APP_URL; ?>panel" class="btn btn-info">Volver al panel</a>
+            <a href="<?php echo APP_URL; ?>exportar-ranking" class="btn btn-danger" target="_blank">
                 Exportar a PDF
             </a>
         </div>
     <?php endif; ?>
 
     <?php if (empty($ranking)): ?>
-        <a href="<?php echo BASE_URL; ?>panel" class="btn btn-info">Volver al panel</a>
+        <a href="<?php echo APP_URL; ?>panel" class="btn btn-info">Volver al panel</a>
         <div class="alert alert-warning text-center" role="alert">
             No se registran puntajes o la cantidad es insuficiente para realizar el cálculo.
         </div>

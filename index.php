@@ -11,7 +11,19 @@ require_once __DIR__ . '/services/db.php';
 require_once __DIR__ . '/components/ProtectedRoutes.php';
 require_once __DIR__ . '/components/AuthHelper.php';
 
-// Obtener página
+// Obtener página: soporta ?page=, PATH_INFO (/index.php/login) y URL limpia (/login) como fallback.
+if (! isset($_GET['page']) && ! empty($_SERVER['PATH_INFO'])) {
+    $pathInfo = trim($_SERVER['PATH_INFO'], '/');
+    if ($pathInfo !== '') {
+        if (preg_match('/^([a-zA-Z0-9_-]+)\/(\d+)$/', $pathInfo, $m)) {
+            $_GET['page'] = $m[1];
+            $_GET['id']   = $m[2];
+        } else {
+            $_GET['page'] = $pathInfo;
+        }
+    }
+}
+
 $page = $_GET['page'] ?? 'home';
 
 $page = rtrim($page, '/');
@@ -60,7 +72,7 @@ if ($page === 'crear-estructura') {
 
 // Si entra a /login ya logueado, redirigir al home
 if ($page === 'login' && isLoggedIn()) {
-    header('Location: ' . BASE_URL);
+    header('Location: ' . APP_URL . 'home');
     exit;
 }
 
@@ -79,14 +91,14 @@ if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'type'    => 'error',
         'message' => $resultado['message'],
     ];
-    header('Location: ' . BASE_URL . 'login');
+    header('Location: ' . APP_URL . 'login');
     exit;
 }
 
 // Incluir archivos de componentes básicos (partials)
 include_once __DIR__ . "/partials/pageStart.php";
 
-$id = null;
+$id = isset($_GET['id']) ? (int) $_GET['id'] : null;
 // Soportar rutas del tipo 'page/ID' (ej: detalle/809, formulario/809)
 if (preg_match('/^([a-zA-Z0-9_-]+)\/(\d+)$/', $page, $matches)) {
     // extrae el nombre de la página y el id
@@ -96,6 +108,7 @@ if (preg_match('/^([a-zA-Z0-9_-]+)\/(\d+)$/', $page, $matches)) {
 
 // Mapeo de rutas a archivos
 $routes = [
+    'home'           => 'Home',
     'sostenibilidad' => 'reports/ReporteSostenibilidad',
     'integrado'      => 'reports/ReporteIntegrado',
     'login'          => 'auth/Login',

@@ -460,11 +460,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ! $estaCerrado) {
         <!-- Botones -->
         <div class="mb-3">
             <?php if (puedeEditar() && ! $estaCerrado): ?>
-                <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
+                <a href="<?php echo APP_URL ?>home" class="btn btn-primary">Salir</a>
                 <button type="submit" class="btn btn-success">Enviar</button>
                 <button type="submit" class="btn btn-secondary" onclick="guardarParcial('formSostenibilidad')">Guardar y continuar más tarde</button>
             <?php else: ?>
-                <a href="<?php echo BASE_URL ?>" class="btn btn-primary">Salir</a>
+                <a href="<?php echo APP_URL ?>home" class="btn btn-primary">Salir</a>
             <?php endif; ?>
         </div>
     </form>
@@ -474,7 +474,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ! $estaCerrado) {
         <?php
         $titulo = $mensajeExito === 'enviado' ? '¡Evaluación cerrada!' : 'Borrador guardado';
         $icono  = $mensajeExito === 'enviado' ? 'success' : 'info';
-        showMessage($titulo, $icono, BASE_URL);
+        showMessage($titulo, $icono, APP_URL . 'home');
         ?>
     <?php endif; ?>
 </div>

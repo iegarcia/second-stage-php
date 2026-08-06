@@ -178,7 +178,7 @@ function ejecutarCrearEstructura()
         ];
     }
 
-    header('Location: ' . BASE_URL . 'panel');
+    header('Location: ' . APP_URL . 'panel');
     exit;
 }
 
@@ -226,7 +226,7 @@ function ejecutarTruncate()
         ];
     }
 
-    header('Location: ' . BASE_URL . 'panel');
+    header('Location: ' . APP_URL . 'panel');
     exit;
 }
 
@@ -267,6 +267,6 @@ function ejecutarDropEval()
         ];
     }
 
-    header('Location: ' . BASE_URL . 'panel');
+    header('Location: ' . APP_URL . 'panel');
     exit;
 }

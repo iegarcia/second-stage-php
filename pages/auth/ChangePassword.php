@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../controllers/ChangePasswordController.php';
 require_once __DIR__ . '/../../helpers/functions.php';
 
 if (!isLoggedIn()) {
-    header('Location: ' . BASE_URL . 'login');
+    header('Location: ' . APP_URL . 'login');
     exit;
 }
 
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php if ($resultado['success']): ?>
             <?php
             $countdownMessage = 'Contraseña cambiada. Redirigiendo al login...';
-            showMessage($countdownMessage, 'success', BASE_URL . 'login', 4000);
+            showMessage($countdownMessage, 'success', APP_URL . 'login', 4000);
             ?>
         <?php else: ?>
             <?php showMessage($resultado['message'], 'error', null, 3000); ?>

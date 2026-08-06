@@ -3,7 +3,7 @@
 
  // Solo accesible para admin
  if (! isAdmin()) {
- header('Location: ' . BASE_URL);
+ header('Location: ' . APP_URL . 'home');
  exit;
  }
 
@@ -21,7 +21,7 @@
         <!-- Asignar Jueces y auditores -->
         <div class="col-md-3 mb-3">
             <div class="card text-white bg-warning h-100">
-                <a href="<?php echo BASE_URL; ?>registro-jueces-auditores" class="text-decoration-none text-light">
+                <a href="<?php echo APP_URL; ?>registro-jueces-auditores" class="text-decoration-none text-light">
                     <div class="card-body">
                         <h5 class="card-title">Asignar Jueces y auditores</h5>
                         <p class="card-text">Elija las personas encargadas de evaluar las propuestas</p>
@@ -33,7 +33,7 @@
         <!-- Ranking de categorías -->
         <div class="col-md-3 mb-3">
             <div class="card text-white bg-info h-100">
-                <a href="<?php echo BASE_URL; ?>ranking" class="text-decoration-none text-light">
+                <a href="<?php echo APP_URL; ?>ranking" class="text-decoration-none text-light">
                     <div class="card-body">
                         <h5 class="card-title">Ranking de categorías</h5>
                         <p class="card-text">Visualice cómo va avanzando la evaluación</p>
@@ -60,7 +60,7 @@
             <p class="text-center"><strong>Proceda con precaución!</strong></p>
         </div>
         <div class="d-flex justify-content-center gap-2 flex-wrap">
-            <a href="<?php echo BASE_URL; ?>exportar-backup" class="btn btn-dark">Exportar datos (ZIP)</a>
+            <a href="<?php echo APP_URL; ?>exportar-backup" class="btn btn-dark">Exportar datos (ZIP)</a>
             <button type="button" id="btnLimpiarCache" class="btn btn-warning">Borrar cache</button>
             <button type="button" id="btnLimpiarBD" class="btn btn-danger">Borrar base de datos</button>
             <div class="dropdown">
@@ -69,7 +69,7 @@
                 </button>
                 <ul class="dropdown-menu" aria-labelledby="dropdownSetup">
                     <li>
-                        <a class="dropdown-item" href="<?php echo BASE_URL; ?>crear-estructura">
+                        <a class="dropdown-item" href="<?php echo APP_URL; ?>crear-estructura">
                             Crear estructura base de datos
                         </a>
                     </li>
@@ -87,7 +87,7 @@
 </div>
 
 <br />
-<a href="<?php echo BASE_URL; ?>" class="btn btn-info">Volver</a>
+<a href="<?php echo APP_URL; ?>home" class="btn btn-info">Volver</a>
 </div>
 
 <?php if ($flash): ?>
@@ -110,7 +110,7 @@
             cancelButtonText: 'Cancelar'
         }).then((result) => {
             if (result.isConfirmed) {
-                postSubmit('<?php echo BASE_URL; ?>limpiar-base-datos');
+                postSubmit('<?php echo APP_URL; ?>limpiar-base-datos');
             }
         });
     });
@@ -126,7 +126,7 @@
             cancelButtonText: 'Cancelar'
         }).then((result) => {
             if (result.isConfirmed) {
-                postSubmit('<?php echo BASE_URL; ?>drop-tablas');
+                postSubmit('<?php echo APP_URL; ?>drop-tablas');
             }
         });
     });
@@ -142,7 +142,7 @@
             cancelButtonText: 'Cancelar'
         }).then((result) => {
             if (result.isConfirmed) {
-                postSubmit('<?php echo BASE_URL; ?>limpiar-cache');
+                postSubmit('<?php echo APP_URL; ?>limpiar-cache');
             }
         });
     });

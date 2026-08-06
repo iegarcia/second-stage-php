@@ -14,7 +14,7 @@ function procesarLogin($postData = [])
     if (isLoggedIn()) {
         return [
             'success' => true,
-            'redirect' => BASE_URL,
+            'redirect' => APP_URL . 'home',
             'message' => '',
         ];
     }
@@ -31,14 +31,14 @@ function procesarLogin($postData = [])
         if ($usuario['primer_login'] === 1) {
             return [
                 'success' => true,
-                'redirect' => BASE_URL . 'cambiar-clave',
+                'redirect' => APP_URL . 'cambiar-clave',
                 'message' => '',
             ];
         }
 
         return [
             'success' => true,
-            'redirect' => BASE_URL,
+            'redirect' => APP_URL . 'home',
             'message' => '',
         ];
     }

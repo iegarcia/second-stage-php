@@ -58,7 +58,7 @@
             <?php showMessage($flash['message'], $flashIcon, null, 3000); ?>
         <?php endif; ?>
         <?php if ($canExport): ?>
-            <a href="<?php echo BASE_URL; ?>exportar-backup" class="btn btn-danger mt-3 mb-3">
+            <a href="<?php echo APP_URL; ?>exportar-backup" class="btn btn-danger mt-3 mb-3">
                 Exportar datos a excel
             </a>
         <?php endif; ?>
@@ -91,7 +91,7 @@
                     ?>
                     <tr>
                         <td>
-                            <a class="text-danger" href="<?php echo htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8'); ?>detalle/<?php echo (int) $value['id']; ?>">
+                            <a class="text-danger" href="<?php echo htmlspecialchars(APP_URL, ENT_QUOTES, 'UTF-8'); ?>detalle/<?php echo (int) $value['id']; ?>">
                                 <?php echo htmlspecialchars($value['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
                             </a>
                         </td>

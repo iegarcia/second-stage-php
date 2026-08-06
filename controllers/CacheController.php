@@ -34,7 +34,7 @@ function limpiarCacheApi()
             'type'    => 'error',
             'message' => 'No se pudo borrar el cache: ' . $e->getMessage(),
         ];
-        header('Location: ' . BASE_URL . 'panel');
+        header('Location: ' . APP_URL . 'panel');
         exit;
     }
 
@@ -43,6 +43,6 @@ function limpiarCacheApi()
         'message' => 'Cache de la API borrado. La próxima consulta recargará datos desde el servidor.',
     ];
 
-    header('Location: ' . BASE_URL . 'panel');
+    header('Location: ' . APP_URL . 'panel');
     exit;
 }

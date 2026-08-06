@@ -2,18 +2,26 @@
 
 /**
  * Constantes de la aplicación
- * 
+ *
  * Roles de usuario
  */
 
 // BASE_URL detectada automáticamente desde la ruta del script.
 // Funciona en cualquier subcarpeta del hosting sin necesidad de hardcodear el nombre.
-if (!defined('BASE_URL')) {
+if (! defined('BASE_URL')) {
     $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
     define('BASE_URL', rtrim($scriptDir, '/') . '/');
 }
-if (!defined('BASE_PATH')) {
+if (! defined('BASE_PATH')) {
     define('BASE_PATH', str_replace('\\', '/', dirname(__DIR__) . '/'));
+}
+
+// APP_URL es la URL base para LINKS INTERNOS de navegacion.
+// A diferencia de BASE_URL (que apunta a la carpeta), APP_URL apunta a index.php,
+// necesario en hostings donde mod_rewrite/.htaccess esta bloqueado.
+// Ej: APP_URL/login en lugar de BASE_URL/login -> /sistema-evaluaciones/index.php/login
+if (! defined('APP_URL')) {
+    define('APP_URL', BASE_URL . 'index.php/');
 }
 
 define('ROLE_ADMIN', 0);

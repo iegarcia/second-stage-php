@@ -1,12 +1,12 @@
 <?php
-$message = $_SESSION['flash']['message'] ?? '';
-if (isset($_SESSION['flash'])) {
-    unset($_SESSION['flash']);
-}
+ $message = $_SESSION['flash']['message'] ?? '';
+ if (isset($_SESSION['flash'])) {
+ unset($_SESSION['flash']);
+ }
 ?>
 
 <div>
-    <h2>Iniciar sesion</h2>
+    <h2 class="text-center">Iniciar sesión</h2>
     <div class="row justify-content-center mt-5">
         <div class="col-md-5">
             <div class="card border-0" style="background-color: unset;">

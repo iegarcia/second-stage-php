@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../helpers/functions.php';
 includeSweetAlert();
 // Solo accesible para admin
 if (!isAdmin()) {
-    header('Location: ' . BASE_URL);
+    header('Location: ' . APP_URL . 'home');
     exit;
 }
 
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $resultado = procesarRegistroUsuario($_POST);
     if (!empty($resultado['success'])) {
         // PRG: redirigir para evitar re-envío al recargar
-        header('Location: ' . BASE_URL . 'registro-jueces-auditores');
+        header('Location: ' . APP_URL . 'registro-jueces-auditores');
         exit;
     }
     // Si hubo error, mostrar mensaje inline (no redirigir)
@@ -129,7 +129,7 @@ function nombreRol($rol)
                 </div>
                 <button type="submit" class="btn btn-info">Cargar</button>
                 <br>
-                <a href="<?php echo BASE_URL; ?>panel" class="btn btn-primary mt-3">Atrás</a>
+                <a href="<?php echo APP_URL; ?>panel" class="btn btn-primary mt-3">Atrás</a>
             </form>
         </div>
     </div>

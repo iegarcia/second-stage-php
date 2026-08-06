@@ -24,7 +24,7 @@ function isLoggedIn()
 function requireAuth()
 {
     if (!isLoggedIn()) {
-        header("Location: " . BASE_URL . "login");
+        header("Location: " . APP_URL . "login");
         exit();
     }
 }
