@@ -27,6 +27,7 @@ index.php (router: session_start → constants → DB → routing → pageStart/
 | URL | File |
 |-----|------|
 | `/` | `pages/Home.php` |
+| `/detalle/{id}` | `pages/Detalle.php` |
 | `/formulario/{id}` | `pages/Formulario.php` |
 | `/sostenibilidad/{id}` | `pages/reports/ReporteSostenibilidad.php` |
 | `/integrado/{id}` | `pages/reports/ReporteIntegrado.php` |
@@ -36,8 +37,14 @@ index.php (router: session_start → constants → DB → routing → pageStart/
 | `/panel` | `pages/admin/Panel.php` |
 | `/ranking` | `pages/admin/RankingCategorias.php` |
 | `/registro-jueces-auditores` | `pages/admin/RegistroJuecesAuditores.php` |
+| `/crear-estructura` | `database/setup.php` (CREATE TABLE IF NOT EXISTS, admin) |
+| `/limpiar-base-datos` (POST) | `controllers/ExportController.php` — TRUNCATE eval tables |
+| `/drop-tablas` (POST) | `database/setup.php` — DROP eval tables |
+| `/exportar-ranking` | `controllers/ExportController.php` — PDF winner por categoría |
+| `/exportar-backup` | `controllers/ExportController.php` — ZIP de las 4 tablas en CSV |
+| `/limpiar-cache` (POST) | `controllers/CacheController.php` — borra cache de la API |
 
-**Router:** `index.php:52` — URLs like `page/ID` are parsed into `$page` and `$id`.
+**Router:** `index.php` — mapa `$routes` (línea 110) resuelve `page/ID` a archivos bajo `pages/`. Soporta `?page=`, `PATH_INFO` (`/index.php/login`) y URL limpia. `realpath()` guard contra LFI.
 
 ## Database
 **4 tables** with `second_stage_` suffix (prefijo dinámico vía `db_table_prefix()`):
@@ -53,6 +60,8 @@ Prefijo:
 Nombre real de tabla: `{prefix}second_stage_{name}`. Ej: `wp_second_stage_usuarios` en dev, `wp_cec4712f69_second_stage_usuarios` en prod.
 
 No `scores` table. No `innovacion` (stub only).
+
+**Esquema:** `database/setup.php` es la única fuente de verdad (no hay archivo de esquema separado).
 
 ## Auth & Roles
 - Login: `Usuario::validarLogin()` — sodium decrypt + `hash_equals()`
@@ -76,18 +85,16 @@ No `scores` table. No `innovacion` (stub only).
 1. URL `/sostenibilidad/{entry_id}` → controller finds attendee in session data
 2. Identifies record by `persona_empresa_organizacion` + `nombre_anio_reporte` + `juez`
 3. `obtenerPorNombreYJuez()` / `obtenerPorClave()` — SELECT from DB
-4. Pre-fills form with saved data; if `cerrado=1`, disables all inputs
-5. POST: `procesarEvaluacion(modelo, $formData)` → model->guardar()
-6. `guardar()`: checks if record exists → UPDATE else INSERT
-7. `parcial=1` = draft (`cerrado=0`), `parcial=0` = final (`cerrado=1`)
+4. **Auditor (`isAuditor()`):** `$juez = ''` → models omiten filtro por juez y devuelven la fila más reciente con `ORDER BY cerrado DESC, modificado_el DESC LIMIT 1`. Juez/admin conservan el filtro por nombre.
+5. Pre-fills form with saved data; if `cerrado=1`, disables all inputs
+6. POST: `procesarEvaluacion(modelo, $formData)` → model->guardar()
+7. `guardar()`: checks if record exists → UPDATE else INSERT
+8. `parcial=1` = draft (`cerrado=0`), `parcial=0` = final (`cerrado=1`)
 
 ## Commands (browser)
 ```
 # Create tables (idempotent)
-/second-stage-php/database/setup.php?accion=crear
-
-# Import test users (34 hardcoded)
-php database/importar_usuarios.php
+/second-stage-php/crear-estructura
 
 # Destructive admin actions (POST only):
 # /second-stage-php/limpiar-base-datos  → TRUNCATE eval tables
@@ -100,7 +107,7 @@ php database/importar_usuarios.php
 
 ## Development Rules
 1. **Includes:** Always `__DIR__` — never relative paths
-2. **URLs:** Always `BASE_URL` constant (`/second-stage-php/`)
+2. **URLs:** `APP_URL` for internal navigation links (point to `index.php/...`); `BASE_URL` for assets/routes
 3. **Session:** Check `isset()` before accessing `$_SESSION`
 4. **Output:** `htmlspecialchars()` on all output; LFI via `realpath()` guard in router
 5. **MySQL:** 8.x, no `CREATE INDEX IF NOT EXISTS` (verify via INFORMATION_SCHEMA if needed)
@@ -110,10 +117,12 @@ php database/importar_usuarios.php
 9. **SSL verify disabled** in `EmailService.php` (WAMP workaround, no `cacert.pem`)
 10. **Cache dir** must be writable; `.htaccess` denies direct access
 
-## Current Status (2026-07-26)
+## Current Status (2026-08-10)
+✅ Deployed to prod (`premiosostenibilidad.com.ar/sistema-evaluaciones/`), fully tested 10/08
 ✅ All 3 evaluation forms saving (partial/final)
 ✅ Auth with login, roles, password change, logout
 ✅ Load previous values on all forms
+✅ Auditor reads latest saved data across judges (juez='' fix)
 ✅ Admin panel: CRUD jueces, ranking PieChart + PDF, CSV/ZIP backup
 ✅ Cache with TTL + fingerprint busting
 ❌ Innovación module (deprecated, not needed)
