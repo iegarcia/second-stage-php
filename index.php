@@ -109,6 +109,8 @@ if (preg_match('/^([a-zA-Z0-9_-]+)\/(\d+)$/', $page, $matches)) {
 // Mapeo de rutas a archivos
 $routes = [
     'home'           => 'Home',
+    'detalle'        => 'Detalle',
+    'formulario'     => 'Formulario',
     'sostenibilidad' => 'reports/ReporteSostenibilidad',
     'integrado'      => 'reports/ReporteIntegrado',
     'login'          => 'auth/Login',
