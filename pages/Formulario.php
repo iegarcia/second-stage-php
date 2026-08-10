@@ -10,11 +10,13 @@ $proposalDetails = array_filter($proposals, function ($a) use ($id) {
 });
 
 $attendeeData = getDetails(reset($proposalDetails)['fields']);
-// Obtener datos guardados si existen
+// Obtener datos guardados si existen.
+// Los auditores buscan sin filtrar por juez (ven la evaluación de cualquier juez).
+$juezBusqueda  = isAuditor() ? '' : ($_SESSION["user"]["name"] ?? '');
 $datosGuardados = getDatosGuardados(
     $attendeeData["people"],
     $attendeeData["initiative"],
-    $_SESSION["user"]["name"]
+    $juezBusqueda
 );
 
 // Verificar si ya está cerrado (no se puede modificar)

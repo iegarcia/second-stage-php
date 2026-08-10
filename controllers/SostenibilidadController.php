@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../services/db.php';
+require_once __DIR__ . '/../components/AuthHelper.php';
 require_once __DIR__ . '/ApiController.php';
 require_once __DIR__ . '/../models/Sostenibilidad.php';
 require_once __DIR__ . '/../helpers/functions.php';
@@ -33,7 +34,8 @@ function getSostenibilidadData($id)
 
     // 2. Construir nombre de empresa/organización
     $persona_empresa_organizacion = ($attendeeDetails["name"] ?? "") . " - " . ($attendeeDetails["company"] ?? "");
-    $juez                         = $_SESSION['user']['name'] ?? '';
+    // Auditores buscan sin filtrar por juez (ven la evaluación de cualquier juez)
+    $juez                         = isAuditor() ? '' : ($_SESSION['user']['name'] ?? '');
 
     // 3. Buscar evaluación guardada por nombre + reporte + juez
     $modelo = getSostenibilidadModel();

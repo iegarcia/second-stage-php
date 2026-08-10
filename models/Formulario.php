@@ -15,24 +15,33 @@ class Formulario {
     /**
      * Busca una evaluación existente por persona, iniciativa y juez.
      *
+     * Si $juez es vacío (''), NO filtra por juez: devuelve la evaluación
+     * más relevante (cerrada primero, luego la más reciente). Esto permite
+     * a auditores ver la evaluación guardada por cualquier juez.
+     *
      * @param string $persona   Nombre del postulante.
      * @param string $iniciativa Nombre de la iniciativa.
-     * @param string $juez      Nombre del juez.
+     * @param string $juez      Nombre del juez, o '' para buscar sin filtrar.
      * @return array|false Fila de la BD o false si no existe.
      */
     public function obtenerPorClave($persona, $iniciativa, $juez) {
         $sql = "SELECT * FROM " . db_table_prefix() . "second_stage_formulario
                 WHERE persona_empresa_organizacion = :persona 
-                AND iniciativa = :iniciativa 
-                AND juez = :juez 
-                LIMIT 1";
-        
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute(array(
+                AND iniciativa = :iniciativa ";
+        $params = array(
             ':persona' => $persona,
             ':iniciativa' => $iniciativa,
-            ':juez' => $juez
-        ));
+        );
+
+        if ($juez !== '') {
+            $sql .= "AND juez = :juez ";
+            $params[':juez'] = $juez;
+        }
+
+        $sql .= "ORDER BY cerrado DESC, modificado_el DESC LIMIT 1";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
         
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
