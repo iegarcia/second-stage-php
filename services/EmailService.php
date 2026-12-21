@@ -8,7 +8,7 @@
  */
 
 if (!defined('EMAIL_API_BASE')) {
-    define('EMAIL_API_BASE', 'https://premiosostenibilidad.com.ar/wp-json/sendemailapi/v1');
+    define('EMAIL_API_BASE', rtrim(app_config('EMAIL_API_BASE', 'https://premiosostenibilidad.com.ar/wp-json/sendemailapi/v1'), '/'));
 }
 
 /**

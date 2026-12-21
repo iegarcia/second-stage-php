@@ -23,8 +23,8 @@ function getData()
         return;
     }
 
-    $url      = "https://premiosostenibilidad.com.ar/wp-json/mo/v1";
-    $response = @file_get_contents($url . "/enrolled");
+    $apiBase = rtrim(app_config('WP_API_BASE', 'https://premiosostenibilidad.com.ar/wp-json/mo/v1'), '/');
+    $response = @file_get_contents($apiBase . '/enrolled');
 
     if ($response === false) {
         return;

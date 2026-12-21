@@ -36,6 +36,17 @@ function db_env(): array
     return $env;
 }
 
+function app_config(string $key, string $default = ''): string
+{
+    $value = getenv($key);
+    if ($value !== false && $value !== '') {
+        return $value;
+    }
+
+    $env = db_env();
+    return ($env[$key] ?? '') !== '' ? $env[$key] : $default;
+}
+
 /**
  * Parsea el table_prefix desde un archivo wp-config-style. Ignora líneas
  * comentadas con // o * (para evitar capturar literales comentados).
