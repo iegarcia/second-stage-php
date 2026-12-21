@@ -10,7 +10,7 @@ This is the current version of an application originally built with React and Fi
 
 **In production and used in real evaluation cycles.**
 
-Previous version: [Second Stage - React + Firebase](https://github.com/iegarcia/second-stage)
+Previous version: [Second Stage - React + Firebase](https://github.com/iegarcia/second_stage)
 
 ## Features
 
