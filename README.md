@@ -1,100 +1,100 @@
 # Second Stage PHP
 
-Aplicación web desplegada en producción para gestionar el proceso de evaluación del Premio BritCham Argentina al Liderazgo Sostenible.
+A web application currently in production for managing the evaluation process of the BritCham Argentina Sustainable Leadership Award.
 
-Permite a administradores, jueces y auditores consultar propuestas, completar evaluaciones, generar rankings y exportar resultados.
+It allows administrators, judges, and auditors to review submissions, complete evaluations, generate rankings, and export results.
 
-Este proyecto es la versión actual de una aplicación originalmente desarrollada con React y Firebase. La migración conservó el flujo funcional y lo reimplementó con PHP, MySQL y una arquitectura modular.
+This is the current version of an application originally built with React and Firebase. The migration preserved the core workflow and reimplemented it with PHP, MySQL, and a modular architecture.
 
-## Estado del proyecto
+## Project status
 
-**En producción y utilizado en procesos reales de evaluación.**
+**In production and used in real evaluation cycles.**
 
-Versión anterior: [Second Stage - React + Firebase](https://github.com/iegarcia/second-stage)
+Previous version: [Second Stage - React + Firebase](https://github.com/iegarcia/second-stage)
 
-## Funcionalidades
+## Features
 
-- Tres tipos de evaluación: primera instancia, reporte de sostenibilidad y reporte integrado.
-- Guardado parcial y envío final, con pre-carga de evaluaciones existentes.
-- Vista de propuestas, adjuntos y estado de evaluación.
-- Gestión de jueces y auditores con asignación por categoría.
-- Permisos diferenciados para administradores, jueces y auditores.
-- Ranking dinámico por categoría y exportación a PDF.
-- Exportación de datos a CSV y ZIP.
-- Caché de datos obtenidos desde WordPress para reducir llamadas externas.
+- Three evaluation types: initial initiative, sustainability report, and integrated report.
+- Draft saving and final submission, with previously saved evaluations preloaded.
+- Submission details, attachments, and evaluation status.
+- Judge and auditor management with category assignments.
+- Role-based permissions for administrators, judges, and auditors.
+- Dynamic category rankings and PDF export.
+- CSV and ZIP data exports.
+- Caching of data retrieved from WordPress to reduce external requests.
 
 ## Roles
 
-| Rol | Responsabilidad |
+| Role | Responsibility |
 | --- | --- |
-| Administrador | Gestionar usuarios, evaluaciones, rankings y mantenimiento |
-| Juez | Evaluar propuestas de sus categorías asignadas |
-| Auditor | Consultar evaluaciones sin modificar calificaciones |
+| Administrator | Manage users, evaluations, rankings, and maintenance |
+| Judge | Evaluate submissions in assigned categories |
+| Auditor | Review evaluations without changing scores |
 
-## Arquitectura
+## Architecture
 
 ```text
 index.php
-├── config/       Constantes, roles y categorías
-├── controllers/  Flujos de autenticación, evaluación y administración
-├── models/       Acceso a datos mediante PDO
-├── pages/        Vistas por perfil y módulo
-├── components/   Interfaz y controles de acceso compartidos
-├── helpers/      Helpers de evaluación y presentación
-├── services/     Base de datos, caché, correo y seguridad
-├── database/     Creación de tablas
-├── assets/       CSS y JavaScript
-├── partials/     Plantillas HTML comunes
-└── lib/          FPDF y recursos incluidos
+├── config/       Constants, roles, and categories
+├── controllers/  Authentication, evaluation, and administration workflows
+├── models/       Data access through PDO
+├── pages/        Views by role and feature
+├── components/   Shared UI and access controls
+├── helpers/      Evaluation and presentation helpers
+├── services/     Database, cache, email, and security
+├── database/     Table creation
+├── assets/       CSS and JavaScript
+├── partials/     Shared templates
+└── lib/          FPDF and bundled resources
 ```
 
-Un router PHP central resuelve las rutas y las vistas; los controladores gestionan los flujos y los modelos encapsulan el acceso a datos. El routing admite `PATH_INFO` y ejecución en subcarpetas, útil para entornos de hosting compartido.
+A central PHP router resolves routes and views; controllers manage workflows, and models encapsulate data access. Routing supports `PATH_INFO` and deployment in subdirectories, which is useful for shared hosting environments.
 
-## Tecnologías
+## Tech stack
 
 - PHP 8.1+
-- MySQL 8.x con PDO
-- Bootstrap 5 y Bootswatch Sandstone
-- JavaScript, Chart.js y SweetAlert2
-- FPDF, cURL, ZipArchive y Sodium
+- MySQL 8.x with PDO
+- Bootstrap 5 and Bootswatch Sandstone
+- JavaScript, Chart.js, and SweetAlert2
+- FPDF, cURL, ZipArchive, and Sodium
 
-## Decisiones técnicas
+## Technical highlights
 
-- **Migración desde Firebase:** sustitución de autenticación y persistencia por PHP y MySQL.
-- **Compatibilidad de despliegue:** aplicación sin framework ni Composer, preparada para subcarpetas y hosting compartido.
-- **Evaluaciones persistentes:** soporte para borradores y envíos finales por propuesta y evaluador.
-- **Ranking dinámico:** promedios calculados a partir de evaluaciones cerradas.
-- **Caché de integración:** almacenamiento temporal y actualización de datos obtenidos desde WordPress.
-- **Autorización por rol:** permisos diferenciados en las vistas y operaciones del servidor.
+- **Migration from Firebase:** Replaced authentication and persistence with PHP and MySQL.
+- **Deployment compatibility:** No framework or Composer required; supports subdirectories and shared hosting.
+- **Persistent evaluations:** Supports drafts and final submissions by proposal and evaluator.
+- **Dynamic rankings:** Calculates averages from completed evaluations.
+- **Integration caching:** Temporarily stores and refreshes data retrieved from WordPress.
+- **Role-based authorization:** Provides different permissions in views and server-side operations.
 
-## Ejecución local
+## Run locally
 
-Requisitos:
+Requirements:
 
-- PHP 8.1 o superior con `pdo_mysql`, `sodium`, `curl` y `zip`.
+- PHP 8.1 or later with `pdo_mysql`, `sodium`, `curl`, and `zip`.
 - MySQL 8.x.
-- Servidor web compatible con PHP.
+- A web server that supports PHP.
 
-1. Crear una base de datos MySQL.
-2. Copiar `.env.example` a `.env` y completar la configuración local.
-3. Configurar endpoints de prueba de WordPress si se desea utilizar la integración.
-4. Colocar el proyecto dentro del docroot del servidor web.
-5. Inicializar las tablas y crear un usuario administrador.
-6. Abrir la aplicación desde el servidor local.
+1. Create a MySQL database.
+2. Copy `.env.example` to `.env` and complete the local configuration.
+3. Configure test WordPress endpoints if you want to use the integration.
+4. Place the project in your web server's document root.
+5. Initialize the tables and create an administrator account.
+6. Open the application through your local web server.
 
-El archivo `.env.example` usa valores de ejemplo locales. Configura endpoints de prueba bajo tu control; evita conectar un entorno local con servicios o datos reales del cliente.
+The `.env.example` file contains local example values. Configure test endpoints under your control; avoid connecting a local environment to the client's live services or data.
 
-## Seguridad
+## Security
 
-- Las rutas protegidas requieren autenticación y validación de permisos.
-- Las consultas de datos utilizan PDO.
-- La salida HTML se escapa antes de mostrarse.
-- La carga de vistas valida la ruta resuelta.
-- El directorio de caché está protegido contra acceso directo.
-- Las credenciales de cada entorno deben mantenerse fuera del repositorio y del docroot público.
+- Protected routes require authentication and permission checks.
+- Database access is implemented with PDO.
+- HTML output is escaped before rendering.
+- Resolved routes are validated before views are loaded.
+- The cache directory is protected against direct access.
+- Environment credentials must be kept out of the repository and the public document root.
 
-No incluyas archivos `.env`, respaldos, cachés ni datos personales en commits. Antes de publicar o desplegar cambios, revisa el historial y rota cualquier credencial real que pudiera haberse incluido.
+Do not commit `.env` files, backups, caches, or personal data. Before publishing or deploying changes, review the Git history and rotate any real credentials that may have been included.
 
-## Alcance
+## Scope
 
-La plataforma está adaptada al proceso de evaluación del premio y depende de formularios, categorías e integraciones con WordPress definidos para ese entorno.
+The platform is tailored to the award's evaluation process and depends on forms, categories, and WordPress integrations configured for that environment.
